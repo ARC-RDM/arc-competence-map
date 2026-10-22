@@ -15,6 +15,6 @@ This repository will contain ARC concept definitions, user groups and goals, per
 # Creating matrices
 
 - Add `src/competence-matrices/<concept-file>.md` with its concept ID, draft status, and a definition link. Leave undefined concepts as placeholders.
-- Use conceptual understanding objective rows, a Bloom column, and role columns. Always link role headers directly to their definition anchors, including in the overview.
+- Use conceptual understanding objective rows, a Bloom column, and role columns. Use abbreviations from user-group headings and link role headers directly to those headings, including in the overview.
 - Mark applicability with `x` (applies) or leave blank (does not apply). For unresolved cells, explicitly write `not assessed in this draft`; this is a temporary draft annotation, not a third applicability value.
 - Add a concept row to `overview.md`; each role cell links to its matrix with a provisional 0–10 importance number. Preserve human-edited values.

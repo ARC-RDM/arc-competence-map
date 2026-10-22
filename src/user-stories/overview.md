@@ -4,11 +4,11 @@ This folder contains a set of user stories covering requirements of certain type
 
 The following types of users exist:
 
-## Workspace user
+## Workspace user (WU)
 
 Typically a Bachelors/Masters/PhD student or PostDoc concerned with doing RDM for one specific project.
 
-## Facility Manager
+## Facility Manager (FM)
 
 Typically a core facility that accepts samples for analysis in machines they operate. Usually there are certain metadata required for unified processing, and the same type of procedure is repeated many times with only mall deviations.
 
@@ -16,28 +16,28 @@ Typically a core facility that accepts samples for analysis in machines they ope
 
 PI managing e.g. a work group or department within a research institution. Responsible for overseeing research projects, securing funding, and ensuring compliance with institutional and regulatory requirements.
 
-## Bigshot
+## Institutional decision-maker (IDM)
 
 High-level decision maker within an organization, responsible for setting strategic direction and making key organizational decisions.
 
-## Infrastructure provider
+## Infrastructure provider (IP)
 
 Typically an organization or entity responsible for providing and maintaining the underlying infrastructure required for research data management, such as servers, storage systems, and network resources. Usually an in-house or turn-key RDM solution is already established and operational.
 
-## Data Steward
+## Data Steward (DS)
 
 Basically a RDM consultant for any type of user.
 
-## RDM software developer
+## RDM software developer (DEV)
 
 Typically a developer who creates and maintains RDM software, ensuring it meets the needs of various users and integrates with existing infrastructure. Focused on implementing features, fixing bugs, and optimizing performance for efficient research data management.
 
-## Meta analyst
+## ARC reuser (AR)
 
-A researcher who performs meta-analyses, synthesizing data from multiple studies to draw broader conclusions and identify patterns or trends across different datasets. Mostly concerned with retrieving relevant (meta)data and ensuring data quality for accurate and reliable analysis on scale.
+A researcher who reuses data, metadata, or workflows from existing ARCs, for example through meta-analysis across studies. Mostly concerned with retrieving relevant (meta)data and ensuring data quality for accurate and reliable analysis at scale.
 
-## Data curator
+## Data curator (DC)
 
-## Agentic system
+## Agentic system (AS)
 
 An autonomous or semi-autonomous system capable of performing tasks related to research data management, such as data collection, processing, and analysis, with minimal human intervention.
