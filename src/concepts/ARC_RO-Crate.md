@@ -10,8 +10,8 @@ sources: []
 Copy this file to <concept-id>.md and replace the id and heading.
 Keep the id stable if the concept's name changes later.
 Start with Definition and Purpose; the other sections are optional.
-Describe the concept independently of any audience. Audience-specific takeaways,
-cognitive demand, and explanation scope belong in the matrix.
+Describe the concept independently of any audience. Conceptual understanding objectives
+and cognitive demand belong in its competence matrix under ../competence-matrices/.
 
 Metadata examples:
 aliases: [Alternative name, Abbreviation]

@@ -2,7 +2,7 @@
 
 Recorded: 2026-10-22.
 
-This note records evidence for the ARC concept–audience matrix, separating source guidance from project choices. The implementation guidance is in [AGENTS.md](../AGENTS.md) and the [matrix](../src/matrix.md). The [preliminary research](2026-10-21.md) retains superseded proposals as historical context.
+This note records evidence for the ARC competence matrices and importance overview, separating source guidance from project choices. The implementation guidance is in [AGENTS.md](../AGENTS.md) and [decisions.md](../decisions.md). The [preliminary research](2026-10-21.md) retains superseded proposals as historical context.
 
 ## Source and archived copy
 
@@ -22,14 +22,15 @@ Page links below refer to this archived PDF. If a Markdown viewer does not honor
 
 These are project choices, not claims from the publication:
 
-- The website answers **what an ARC is for a particular user group**. Its editorial matrix records audience-specific intended takeaways and their cognitive demand, guiding framing and explanation detail.
+- The website answers **what an ARC is for a particular user group**. Each concept has a competence matrix in [competence-matrices/](../src/competence-matrices/): conceptual-understanding objectives with Bloom categories form the rows; user groups form the columns.
+- The separate [overview](../src/competence-matrices/overview.md) has concept × user-group cells linking to those matrices, labelled with 0–10 human editorial importance. This overview is not a competence matrix.
 - Learning and training resources will be linked from the website. Designing workshops, exercises, assessments, proficiency progression, or complete learning paths is outside this site's purpose.
 - Alignment with emerging NFDI models remains important. Reuse their concepts, identifiers, and useful distinctions in proportion to this explanatory purpose; do not import a training-material architecture merely because the website supports understanding.
-- Use revised Bloom terms: **Remember, Understand, Apply, Analyse, Evaluate, Create**. Attach them to intended takeaways in audience/context, not to concepts or groups universally.
+- Use revised Bloom terms: **Remember, Understand, Apply, Analyse, Evaluate, Create**. Attach them to learning objectives in audience/context, not to concepts or groups universally.
 - Reuse established ontology vocabulary. Local records for ARC concepts, stories, mappings, and a documented application profile are acceptable; this does not authorize inventing new ontology classes or properties.
 - Agents should be able to maintain and consume the records, and agentic systems also remain an intended audience.
 - The live arc-rdm.org content is not a source for current ARC concept recommendations.
-- No separate relevance scale is required. Knowledge dimensions remain optional annotations; O*NET is not a project foundation.
+- Importance is separate from Bloom cognitive demand; the 0–10 values are project editorial judgments, not a scale supplied by the publication. Knowledge dimensions remain optional annotations; O*NET is not a project foundation.
 
 ## Relevant passages and their implications
 
@@ -39,10 +40,10 @@ The middle column paraphrases the cited passage unless explicitly marked as a qu
 |---|---|---|
 | **§1, pp. 6–7; §6.1, p. 25:** [purpose](README_LOM-RDM_V3_eng.pdf#page=6), [adaptation scenarios](README_LOM-RDM_V3_eng.pdf#page=25) | The matrix supplies generic RDM topics and learning objectives that can be extended for particular subjects and needs. An NFDI consortium creating its own adaptation is an explicit application scenario. | Treat the publication as the methodological starting point for an ARC adaptation. Its scope supports reuse and contextualization rather than replacing our audience analysis. |
 | **§2, p. 7; §5.3, p. 23:** [users of the matrix](README_LOM-RDM_V3_eng.pdf#page=7), [learner groups](README_LOM-RDM_V3_eng.pdf#page=23) | The matrix is intended for people designing or supporting learning. Its learner categories are Bachelor's students, Master's students, early-career researchers, and data stewards. | Distinguish maintainers from the audiences represented in our matrix. The four source groups need not replace our responsibility-based ARC groups. |
-| **§4, p. 12:** [selection and adaptation](README_LOM-RDM_V3_eng.pdf#page=12) | Reusers must select, refine, prioritize, and sequence objectives for their actual audience and use case. The generic matrix does not replace a locally designed curriculum or event plan. | Begin with user needs and the intended takeaway. Select suitable generic RDM objectives and adapt them where necessary. |
+| **§4, p. 12:** [selection and adaptation](README_LOM-RDM_V3_eng.pdf#page=12) | Reusers must select, refine, prioritize, and sequence objectives for their actual audience and use case. The generic matrix does not replace a locally designed curriculum or event plan. | Begin with user needs and the learning objective. Select suitable generic RDM objectives and adapt them where necessary. |
 | **§§4.1–4.2, pp. 12–14; Table 1, p. 14:** [observable objectives](README_LOM-RDM_V3_eng.pdf#page=14) | Objectives should describe observable behavior that makes achievement checkable. Merely saying that someone knows or is familiar with a topic is insufficiently precise. | Record what a visitor should be able to explain, distinguish, assess, or do. A concept name alone cannot express this. For a website, this need not imply a formal examination. |
 | **§4.3, p. 15; Table 5, p. 22:** [objective components](README_LOM-RDM_V3_eng.pdf#page=15), [column definitions](README_LOM-RDM_V3_eng.pdf#page=22) | An objective has an ability statement, an action component, and a content component. These are stored separately, alongside a complete sentence. | Keep concepts and objectives separate. Structured action/content fields can support consistent human authoring and automated checks while preserving readable prose. |
-| **§4.4, pp. 15–16; Figure 2:** [Bloom categorization](README_LOM-RDM_V3_eng.pdf#page=15) | Bloom categories help structure cognitive demand and sequencing. The matrix uses a restricted verb set. The authors allow disciplinary variation and verbs associated with more than one category, and distinguish cognitive category from learner audience. | Attach the adopted Bloom terms to audience-specific intended takeaways. They guide the explanation without prescribing a universal level for a concept or group. |
+| **§4.4, pp. 15–16; Figure 2:** [Bloom categorization](README_LOM-RDM_V3_eng.pdf#page=15) | Bloom categories help structure cognitive demand and sequencing. The matrix uses a restricted verb set. The authors allow disciplinary variation and verbs associated with more than one category, and distinguish cognitive category from learner audience. | Attach the adopted Bloom terms to audience-specific learning objectives. They guide the explanation without prescribing a universal level for a concept or group. |
 | **§4.5, pp. 17–18; Table 3:** [knowledge dimensions](README_LOM-RDM_V3_eng.pdf#page=17) | Objectives can address factual, conceptual, procedural, and metacognitive knowledge, with multiple dimensions applicable. Changes to the objective can change those annotations. | These categories can distinguish conceptual explanation from procedural capability without inventing a single depth ladder. Whether to include them in the first version remains open. |
 | **§§4.6–4.7, pp. 18–21; Table 4:** [customization](README_LOM-RDM_V3_eng.pdf#page=18) | Reusers can change actions and add conditions such as disciplinary context, collaboration, independence, or a concrete output. Such adaptations may change the cognitive or knowledge/competence classification. | Preserve the source objective and the adapted wording separately. An agent should propose a reclassification for review when the action or conditions change. |
 | **§5.3, pp. 22–23:** [audience suitability](README_LOM-RDM_V3_eng.pdf#page=23) | An `x` indicates suitability for a learner group. The authors identify this as an editorial assessment and ask reusers to check and adapt it. | Audience suitability is a contextual judgment, not a calculated consequence of Bloom. Imported marks are evidence to review, not automatically accepted ARC judgments. |
@@ -68,7 +69,7 @@ An illustrative, generic RDM distinction is:
 
 These are our examples, not quotations or proposed ARC specification terms. They show why a shared topic can lead to different objectives without assigning one universal depth to the topic.
 
-For the website's entry-point purpose, an intended reader takeaway might concern explaining relevance to one's own work or making an informed next-step decision. Objective formulations can help clarify that takeaway when useful; a separate objective catalogue is not a prerequisite for the site. Tutorials and other learning resources will be linked destinations. This distinction follows the user's scope clarification; it is not a separate website-design framework supplied by the README.
+For the website's entry-point purpose, a learning objective might concern explaining how ARC relates to one's work or making an informed next-step decision. Tutorials and other learning resources will be linked destinations. This applies the publication's terminology to the site's explanatory purpose.
 
 ## How Bloom and knowledge dimensions should be interpreted
 
@@ -91,7 +92,7 @@ The four knowledge dimensions are a separate annotation: factual knowledge conce
 
 ## Application to ARC
 
-Concept records define current ARC meaning. Audience records supply goals and context. Matrix entries combine these with an intended takeaway and a revised Bloom term. The [draft entries](../src/matrix.md) apply this to Workspace and Publication Space; individual assignments remain reviewable proposals.
+Concept records define current ARC meaning. Audience records supply goals and context. Per-concept competence matrices connect conceptual-understanding objectives and revised Bloom terms to user groups. The separate [overview](../src/competence-matrices/overview.md) links each concept–group pair to its matrix and records human editorial importance from 0–10. Individual assignments remain reviewable proposals; see [decisions.md](../decisions.md) for current design choices.
 
 The website uses those entries to shape explanations and link further resources. For the agentic-system audience, state observable capabilities explicitly; the publication does not establish human cognitive attainment in software agents.
 

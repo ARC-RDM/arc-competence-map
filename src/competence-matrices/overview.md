@@ -1,0 +1,24 @@
+# Competence matrices
+
+Each concept document contains a competence matrix:
+
+- Rows: **conceptual understanding objectives**, our adaptation of the publication's *learning objectives*.
+- Columns: user groups; `x` means proposed applicable, `—` means unassessed.
+- Each objective has a **Bloom category**: Remember, Understand, Apply, Analyse, Evaluate, or Create.
+
+This follows the [DINI/nestor layout](../../research/README_LOM-RDM_V3_eng.pdf#page=22). Objectives and assignments are drafts. Data curator and agentic-system assignments await a defined role or task context.
+
+Group codes follow the [audience descriptions](../user-stories/overview.md): **WU** Workspace user; **FM** Facility Manager; **PI** Principal Investigator; **BS** Bigshot; **IP** Infrastructure provider; **DS** Data Steward; **DEV** RDM software developer; **MA** Meta analyst; **DC** Data curator; **AS** Agentic system.
+
+## Importance overview
+
+This is a quick linker, **not a competence matrix**. Link text is an initial importance suggestion from **0–10**, for humans to revise and maintain. These numbers are independent of Bloom categories and objective applicability.
+
+| Concept | [WU](../user-stories/overview.md#workspace-user) | [FM](../user-stories/overview.md#facility-manager) | [PI](../user-stories/overview.md#principal-investigator-pi) | [BS](../user-stories/overview.md#bigshot) | [IP](../user-stories/overview.md#infrastructure-provider) | [DS](../user-stories/overview.md#data-steward) | [DEV](../user-stories/overview.md#rdm-software-developer) | [MA](../user-stories/overview.md#meta-analyst) | [DC](../user-stories/overview.md#data-curator) | [AS](../user-stories/overview.md#agentic-system) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| [ARC Workspace](../concepts/ARC_Workspace.md) | [10](ARC_Workspace.md) | [9](ARC_Workspace.md) | [7](ARC_Workspace.md) | [4](ARC_Workspace.md) | [8](ARC_Workspace.md) | [9](ARC_Workspace.md) | [9](ARC_Workspace.md) | [3](ARC_Workspace.md) | [6](ARC_Workspace.md) | [7](ARC_Workspace.md) |
+| [ARC Publication Space](../concepts/ARC_Publication_Space.md) | [6](ARC_Publication_Space.md) | [6](ARC_Publication_Space.md) | [7](ARC_Publication_Space.md) | [6](ARC_Publication_Space.md) | [9](ARC_Publication_Space.md) | [9](ARC_Publication_Space.md) | [10](ARC_Publication_Space.md) | [10](ARC_Publication_Space.md) | [9](ARC_Publication_Space.md) | [10](ARC_Publication_Space.md) |
+| [ARC RO-Crate](../concepts/ARC_RO-Crate.md) | [4](ARC_RO-Crate.md) | [4](ARC_RO-Crate.md) | [4](ARC_RO-Crate.md) | [2](ARC_RO-Crate.md) | [8](ARC_RO-Crate.md) | [8](ARC_RO-Crate.md) | [10](ARC_RO-Crate.md) | [8](ARC_RO-Crate.md) | [8](ARC_RO-Crate.md) | [10](ARC_RO-Crate.md) |
+
+ARC RO-Crate's matrix is a placeholder until its concept definition is filled in; its importance suggestions are provisional too.
+
