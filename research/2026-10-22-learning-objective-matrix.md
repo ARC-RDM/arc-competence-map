@@ -99,6 +99,6 @@ The website uses those entries to shape explanations and link further resources.
 ## Reuse boundaries
 
 - Preserve source references and identify adaptations of objectives; changes in wording or context may change the Bloom classification.
-- Missing entries mean unassessed. The README's audience suitability marks are editorial judgments to reconsider locally.
+- Applicability uses `x` for applies and blank for does not apply. Our temporary annotation `not assessed in this draft` identifies unresolved work; it is not a third applicability value from the publication. The README's audience suitability marks are editorial judgments to reconsider locally.
 - The published SKOS glossary and the full matrix's proposed semantic model are distinct; see [p. 29](README_LOM-RDM_V3_eng.pdf#page=29).
 - The record schema and external URI mappings still need specification. Adopting the taxonomy's terms does not by itself establish a complete RDF model.

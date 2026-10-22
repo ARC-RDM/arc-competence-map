@@ -3,10 +3,10 @@
 Each concept document contains a competence matrix:
 
 - Rows: **conceptual understanding objectives**, our adaptation of the publication's *learning objectives*.
-- Columns: user groups; `x` means proposed applicable, `—` means unassessed.
+- Columns: user groups; `x` means applies, blank means does not apply.
 - Each objective has a **Bloom category**: Remember, Understand, Apply, Analyse, Evaluate, or Create.
 
-This follows the [DINI/nestor layout](../../research/README_LOM-RDM_V3_eng.pdf#page=22). Objectives and assignments are drafts. Data curator and agentic-system assignments await a defined role or task context.
+This follows the [DINI/nestor layout](../../research/README_LOM-RDM_V3_eng.pdf#page=22). Objectives and assignments are drafts. Unresolved cells explicitly say `not assessed in this draft`: a temporary project annotation, not a third applicability value. Replace it with `x` or a blank after assessment.
 
 Group codes follow the [audience descriptions](../user-stories/overview.md): **WU** Workspace user; **FM** Facility Manager; **PI** Principal Investigator; **BS** Bigshot; **IP** Infrastructure provider; **DS** Data Steward; **DEV** RDM software developer; **MA** Meta analyst; **DC** Data curator; **AS** Agentic system.
 
