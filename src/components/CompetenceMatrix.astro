@@ -1,0 +1,27 @@
+---
+import type { MatrixRole } from '../lib/catalog';
+import MatrixHighlight from './MatrixHighlight.astro';
+import RoleColumnFilter from './RoleColumnFilter.astro';
+
+interface Props {
+  html: string;
+  roles: MatrixRole[];
+  variant: 'objective' | 'overview';
+  labelledBy: string;
+  describedBy?: string;
+}
+
+const { html, roles, variant, labelledBy, describedBy } = Astro.props;
+---
+
+<div data-role-matrix style={`--visible-role-count: ${roles.length}`}>
+  <RoleColumnFilter roles={roles} />
+  <MatrixHighlight
+    html={html}
+    class={`table-scroll ${variant}-table`}
+    role="region"
+    aria-labelledby={labelledBy}
+    aria-describedby={describedBy}
+    tabindex="0"
+  />
+</div>

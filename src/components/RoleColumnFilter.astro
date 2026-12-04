@@ -1,0 +1,187 @@
+---
+import type { MatrixRole } from '../lib/catalog';
+
+interface Props {
+  roles: MatrixRole[];
+}
+
+const { roles } = Astro.props;
+---
+
+<div class="role-filter" data-role-filter hidden>
+  <div class="toolbar">
+    <div class="picker">
+      <div class="field">
+        <input type="search" aria-label="Search user types" placeholder="Search user types" autocomplete="off" />
+        <button type="button" class="disclosure" aria-label="Choose user types" aria-expanded="false">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="options" role="group" aria-label="User types" hidden>
+        <label class="show-all"><input type="checkbox" data-show-all checked /> Show all</label>
+        {roles.map(({ id, name }) => (
+          <label><input type="checkbox" value={id} data-role-option checked /> {name}</label>
+        ))}
+        <span class="no-matches" role="status" hidden>No matching user types</span>
+      </div>
+    </div>
+    <button type="button" class="clear">Remove all</button>
+  </div>
+  <div class="tags" role="group" aria-label="Selected user types">
+    {roles.map(({ id, name }) => (
+      <button type="button" data-role-tag={id} aria-label={`Remove ${name}`}>
+        {name}<span aria-hidden="true">×</span>
+      </button>
+    ))}
+  </div>
+</div>
+
+<script>
+  for (const [index, filter] of document.querySelectorAll<HTMLElement>('[data-role-filter]').entries()) {
+    const matrix = filter.closest<HTMLElement>('[data-role-matrix]');
+    const table = matrix?.querySelector<HTMLTableElement>('table');
+    const header = table?.tHead?.rows[0];
+    if (!matrix || !table || !header) continue;
+
+    const picker = filter.querySelector<HTMLElement>('.picker')!;
+    const search = picker.querySelector<HTMLInputElement>('input[type=search]')!;
+    const toggle = picker.querySelector<HTMLButtonElement>('.disclosure')!;
+    const panel = picker.querySelector<HTMLElement>('.options')!;
+    const empty = panel.querySelector<HTMLElement>('.no-matches')!;
+    const all = panel.querySelector<HTMLInputElement>('[data-show-all]')!;
+    const clear = filter.querySelector<HTMLButtonElement>('.clear')!;
+    const tags = new Map(Array.from(filter.querySelectorAll<HTMLButtonElement>('[data-role-tag]'),
+      (tag) => [tag.dataset.roleTag!, tag]));
+    const columnIndexes = new Map(Array.from(header.cells).slice(1).map((cell) => [
+      cell.querySelector<HTMLAnchorElement>('a[href*="#role-"]')?.hash.slice(1), cell.cellIndex,
+    ]));
+    const options = Array.from(panel.querySelectorAll<HTMLInputElement>('[data-role-option]')).flatMap((input) => {
+      const label = input.labels![0];
+      const tag = tags.get(input.value)!;
+      const column = columnIndexes.get(input.value);
+      if (column === undefined) {
+        label.hidden = tag.hidden = true;
+        return [];
+      }
+      const keywords = `${label.textContent} ${input.value.slice('role-'.length)}`.toLowerCase();
+      return [{ input, label, tag, column, keywords }];
+    });
+    if (!options.length) continue;
+
+    panel.id = `role-column-options-${index + 1}`;
+    search.setAttribute('aria-controls', panel.id);
+    toggle.setAttribute('aria-controls', panel.id);
+    const rows = Array.from(table.rows);
+    const overviewRows = table.closest('.overview-table') ? Array.from(table.tBodies[0]?.rows ?? []) : [];
+
+    function syncSelection() {
+      const selectedCount = options.filter(({ input }) => input.checked).length;
+      all.checked = selectedCount === options.length;
+      all.indeterminate = selectedCount > 0 && !all.checked;
+      for (const { input, tag, column } of options) {
+        tag.hidden = !input.checked;
+        for (const row of rows) {
+          const cell = row.cells[column];
+          if (cell) cell.hidden = !input.checked;
+        }
+      }
+      // Tab reaches each distinct matrix destination once per visible overview row.
+      for (const row of overviewRows) {
+        const destinations = new Set<string>();
+        for (const link of row.querySelectorAll<HTMLAnchorElement>('td:not([hidden]) a')) {
+          link.tabIndex = destinations.has(link.href) ? -1 : 0;
+          destinations.add(link.href);
+        }
+      }
+      matrix!.style.setProperty('--visible-role-count', String(selectedCount));
+      matrix!.dispatchEvent(new Event('role-columns-change'));
+    }
+
+    function searchRoles() {
+      const query = search.value.trim().toLowerCase();
+      for (const { label, keywords } of options) label.hidden = !keywords.includes(query);
+      empty.hidden = options.some(({ label }) => !label.hidden);
+    }
+
+    function setOpen(open: boolean) {
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (!open) {
+        search.value = '';
+        searchRoles();
+      }
+    }
+
+    function selectAll(checked: boolean) {
+      for (const { input } of options) input.checked = checked;
+      syncSelection();
+    }
+
+    for (const { input, tag } of options) {
+      input.addEventListener('change', syncSelection);
+      tag.addEventListener('click', () => {
+        input.checked = false;
+        const restoreFocus = document.activeElement === tag;
+        syncSelection();
+        if (restoreFocus) (options.find((role) => role.input.checked)?.tag ?? toggle).focus();
+      });
+    }
+    all.addEventListener('change', () => selectAll(all.checked));
+    clear.addEventListener('click', () => selectAll(false));
+    search.addEventListener('input', () => { setOpen(true); searchRoles(); });
+    search.addEventListener('focus', () => setOpen(true));
+    search.addEventListener('click', () => setOpen(true));
+    search.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setOpen(true);
+        (search.value.trim() ? options.find(({ label }) => !label.hidden)?.input : all)?.focus();
+      }
+    });
+    toggle.addEventListener('click', () => {
+      setOpen(panel.hasAttribute('hidden'));
+      if (!panel.hidden) search.focus();
+    });
+    picker.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        event.preventDefault();
+        toggle.focus();
+        setOpen(false);
+      }
+    });
+    picker.addEventListener('focusout', (event) => {
+      if (!picker.contains(event.relatedTarget as Node | null)) setOpen(false);
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!panel.hidden && !picker.contains(event.target as Node)) setOpen(false);
+    });
+    syncSelection();
+    filter.hidden = false;
+  }
+</script>
+
+<style>
+  .role-filter { margin-block: 1rem .75rem; }
+  .role-filter[hidden], .role-filter [hidden] { display: none; }
+  .toolbar, .tags { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+  .picker { position: relative; width: min(100%, 19rem); }
+  .field { display: flex; border: 1px solid var(--site-border); border-radius: .35rem; background: var(--site-surface); }
+  .field:focus-within { border-color: var(--site-primary); }
+  input[type=search] { flex: 1; min-width: 0; padding: .45rem .65rem; border: 0; background: transparent; color: var(--site-ink); font: inherit; }
+  button { font: inherit; cursor: pointer; }
+  .disclosure { display: grid; place-items: center; padding-inline: .75rem; border: 0; background: transparent; color: var(--site-muted); }
+  .disclosure span { width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-.1rem) rotate(45deg); }
+  .disclosure[aria-expanded=true] span { transform: translateY(.1rem) rotate(225deg); }
+  .options { position: absolute; z-index: 6; inset: calc(100% + .25rem) 0 auto; max-height: min(20rem, 50dvh); overflow: auto; padding: .3rem; border: 1px solid var(--site-border); border-radius: .35rem; background: var(--site-surface); }
+  .options label { display: flex; align-items: center; gap: .5rem; padding: .3rem .45rem; border-radius: .2rem; cursor: pointer; }
+  .options label:is(:hover, :focus-within) { background: var(--site-soft); }
+  input[type=checkbox] { margin: 0; accent-color: var(--site-primary); }
+  .show-all { border-bottom: 1px solid var(--site-border); }
+  .no-matches { display: block; padding: .35rem .45rem; color: var(--site-muted); }
+  .clear { padding: .25rem .4rem; border: 0; background: transparent; color: var(--site-primary); }
+  .clear:hover { text-decoration: underline; }
+  .tags { margin-block-start: .55rem; gap: .3rem; }
+  .tags button { display: inline-flex; align-items: center; gap: .4em; padding: .15rem .5rem; border: 1px solid var(--site-border); border-radius: .35rem; background: var(--site-soft); color: var(--site-ink); font-size: .8125rem; line-height: 1.5; }
+  .tags button:hover { border-color: var(--site-accent); }
+  .tags span { color: var(--site-muted); }
+</style>

@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import MatrixHighlight from '../../components/MatrixHighlight.astro';
-import { concepts } from '../../lib/catalog';
+import CompetenceMatrix from '../../components/CompetenceMatrix.astro';
+import { concepts, matrixRoles } from '../../lib/catalog';
 
 export function getStaticPaths() {
   return concepts.map((concept) => ({ params: { id: concept.id }, props: { concept } }));
@@ -20,11 +20,12 @@ const { concept } = Astro.props;
       <h2 id="competence-matrix">Competence matrix</h2>
       {concept.hasObjectives ? (
         <>
-          <p>
+          <p id="objective-guide">
             Each cell gives the target Bloom level for that user type. A blank means the focus does
             not apply. “Not assessed in this draft” marks an open decision. Select a column heading for the user type.
           </p>
-          <MatrixHighlight class="table-scroll objective-table" role="region" aria-labelledby="competence-matrix" tabindex="0" html={concept.matrixHtml} />
+          <CompetenceMatrix variant="objective" roles={matrixRoles} html={concept.matrixHtml}
+            labelledBy="competence-matrix" describedBy="objective-guide" />
         </>
       ) : <p class="empty-state">No objectives drafted.</p>}
     </section>
