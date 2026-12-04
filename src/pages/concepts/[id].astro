@@ -21,8 +21,8 @@ const { concept } = Astro.props;
       {concept.hasObjectives ? (
         <>
           <p id="objective-guide">
-            Each cell gives the target Bloom level for that user type. A blank means the focus does
-            not apply. “Not assessed in this draft” marks an open decision. Use the arrows to sort by a role’s Bloom level.
+            A plus sign means all listed Bloom targets are required. A blank means the focus does
+            not apply. “Not assessed in this draft” marks an open decision. Use a role’s arrow to sort by its highest required rank per objective.
           </p>
           <CompetenceMatrix variant="objective" roles={matrixRoles} html={concept.matrixHtml}
             labelledBy="competence-matrix" describedBy="objective-guide" />

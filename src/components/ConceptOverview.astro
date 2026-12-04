@@ -10,7 +10,7 @@ interface Props {
 const isDemand = Astro.props.metric === 'demand';
 const metricTitle = isDemand ? 'Median cognitive demand' : 'Importance';
 const description = isDemand
-  ? 'Median Bloom rank out of 6 for each user type. A dash means no assigned targets.'
+  ? 'For each role, the median uses the highest required Bloom rank per objective, out of 6. A dash means no assigned targets.'
   : 'Draft importance by user type, scored from 0 to 10. A dash means the score is pending.';
 ---
 

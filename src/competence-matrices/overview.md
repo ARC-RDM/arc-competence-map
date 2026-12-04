@@ -3,11 +3,11 @@
 Each [concept](../concepts/overview.md) has a separate matrix. A new matrix starts with linked role headers. Each row focuses on one aspect of the concept that audiences can approach at different Bloom levels.
 
 - **Bloom categories** are Remember, Understand, Apply, Analyse, Evaluate, and Create, following the [DINI/nestor learning objective matrix](../../research/README_LOM-RDM_V3_eng.pdf#page=16).
-- **Audience columns** give the target category for each [user type](../user-stories/overview.md). An optional phrase after ` — ` describes the outcome. A blank means the focus does not apply. The text `not assessed in this draft` marks an open decision.
+- **Audience columns** list the required targets for each [user type](../user-stories/overview.md). For example, `Understand + Apply` requires both. An optional phrase after ` — ` describes the shared outcome. A blank means the focus does not apply. The text `not assessed in this draft` marks an open decision.
 
 ## Importance overview
 
-The site opens with median cognitive demand, calculated from the target levels in each role’s column. Choose **Importance** to see the estimates maintained below.
+The site opens with median cognitive demand. Each objective with assigned targets contributes its highest required rank to the median for that role. Choose **Importance** to see the estimates maintained below.
 
 Select a concept for its definition or an audience cell for its matrix. Importance is scored from 0 to 10 independently of Bloom or objective applicability. A dash (—) means the score is pending.
 
