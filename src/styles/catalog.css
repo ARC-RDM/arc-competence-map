@@ -126,8 +126,7 @@ tbody th { font-weight: 550; }
 .objective-table :is(th, td):first-child { min-width: 16rem; }
 .objective-table td { font-size: .875rem; }
 .overview-table { font-variant-numeric: tabular-nums; }
-.overview-table table { min-width: 45rem; table-layout: fixed; }
-.demand-table table { min-width: 56rem; }
+.overview-table table { min-width: 56rem; table-layout: fixed; }
 .overview-table :is(th, td) { padding: .38rem .5rem; }
 .overview-table tr > :first-child {
   position: sticky;

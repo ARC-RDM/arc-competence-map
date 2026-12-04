@@ -40,7 +40,7 @@
     }, 180);
   }
 
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('.glossary-term')) {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-definition]')) {
     const definition = link.dataset.definition;
     if (!definition) continue;
 
@@ -48,7 +48,7 @@
     button.type = 'button';
     button.className = 'glossary-help';
     button.textContent = '?';
-    button.setAttribute('aria-label', `Definition of ${link.textContent}`);
+    button.setAttribute('aria-label', link.dataset.tooltipLabel ?? `Definition of ${link.textContent}`);
 
     const group = document.createElement('span');
     group.className = 'glossary-reference';

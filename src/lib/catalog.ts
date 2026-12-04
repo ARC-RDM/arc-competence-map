@@ -95,6 +95,21 @@ function render(file: string, children: RootContent[]): string {
         if (i === 0 || j === 0) {
           cell.data = { hName: 'th', hProperties: { scope: i === 0 ? 'col' : 'row' } };
         }
+        if (i === 0 && j > 0) {
+          visit(cell, 'link', (link) => {
+            if (!link.url.startsWith('/#role-')) return;
+            const role = userTypes.get(link.url.slice(2));
+            if (!role) throw new Error(`Unknown user type ${link.url} in ${file}`);
+            const code = toString(link);
+            link.data ??= {};
+            link.data.hProperties = {
+              ...link.data.hProperties,
+              ariaLabel: `${code} (${role.name})`,
+              'data-definition': role.name,
+              'data-tooltip-label': `Expand ${code}`,
+            };
+          });
+        }
       });
     });
   });
@@ -106,6 +121,8 @@ function firstTable(doc: Document): Table {
   if (!table) throw new Error(`Missing table in ${doc.file}`);
   return table;
 }
+
+const userTypes = readUserTypes();
 
 export const concepts = Array.from(definitions, ([id, doc]) => {
   const matrix = matrices.get(id);
@@ -125,30 +142,31 @@ export const concepts = Array.from(definitions, ([id, doc]) => {
 
 // Each explicit Markdown anchor belongs to the role heading that follows it.
 // Assign it to the HTML heading so the same link works on GitHub and on the site.
-function roleSections(): string {
+function readUserTypes() {
   const roles = document(roleIndex).tree.children;
-  const sections: RootContent[][] = [];
-  const ids = new Set<string>();
+  const directory = new Map<string, { name: string; section: RootContent[] }>();
+  let section: RootContent[] | undefined;
   for (let i = 0; i < roles.length; i++) {
     const node = roles[i];
     const anchor = /^<a id="(role-[a-z0-9-]+)"><\/a>$/.exec(toString(node));
     if (anchor) {
       const title = roles[++i];
-      if (title?.type !== 'heading' || title.depth !== 2 || ids.has(anchor[1])) {
+      if (title?.type !== 'heading' || title.depth !== 2 || directory.has(anchor[1])) {
         throw new Error(`Invalid user type heading at ${anchor[1]}`);
       }
-      ids.add(anchor[1]);
-      sections.push([{ ...title, depth: 3, data: { hProperties: { id: anchor[1] } } }]);
+      const name = toString(title).replace(/\s+\([^()]+\)$/, '');
+      section = [{ ...title, depth: 3, data: { hProperties: { id: anchor[1] } } }];
+      directory.set(anchor[1], { name, section });
     } else if (node.type === 'heading' && node.depth === 2) {
       throw new Error(`Missing stable user type anchor before ${toString(node)}`);
     } else {
-      sections.at(-1)?.push(node);
+      section?.push(node);
     }
   }
-  return sections.map((section) => `<section>${render(roleIndex, section)}</section>`).join('\n');
+  return directory;
 }
 
-export const rolesHtml = roleSections();
+export const rolesHtml = Array.from(userTypes.values(), ({ section }) => `<section>${render(roleIndex, section)}</section>`).join('\n');
 
 const conceptByMatrixUrl = new Map(concepts.map((concept) => [
   routes.get(matrices.get(concept.id)!.file)!,
