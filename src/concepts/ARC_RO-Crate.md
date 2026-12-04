@@ -1,57 +1,15 @@
 ---
-id: concept-name
+id: arc-ro-crate
 status: draft
 language: en
 aliases: []
-sources: []
+sources:
+  - url: https://arc-rdm.org/details/arc-ro-crate/
+  - url: https://arc-rdm.org/ro-crate/0.1/
 ---
 
-<!--
-Copy this file to <concept-id>.md and replace the id and heading.
-Keep the id stable if the concept's name changes later.
-Start with Definition and Purpose; the other sections are optional.
-Describe the concept independently of any audience. Conceptual understanding objectives
-and cognitive demand belong in its competence matrix under ../competence-matrices/.
+# ARC RO-Crate
 
-Metadata examples:
-aliases: [Alternative name, Abbreviation]
-sources:
-  - url: https://example.org/specification/v2
-    section: "3.2"
+ARC RO-Crate represents research data and their context in a JSON-LD graph for [exchange and publication](ARC_Publication_Space.md). The root dataset declares the selected Core and Extension Profiles through `conformsTo`, and [validation](Validation.md) checks their requirements.
 
-Keep status as draft until the definition has been reviewed.
--->
-
-# Concept name
-
-## Definition
-
-<!-- What does this concept mean in the current ARC model? A few sentences are enough. -->
-
-## Purpose
-
-<!-- What problem does it address, and why does it exist? -->
-
-## Example
-
-<!-- Give a concrete example that makes the concept understandable. -->
-
-## Relationships
-
-<!-- List related concept IDs and explain each relationship, for example:
-- `other-concept-id`: explain how the concepts relate.
--->
-
-## Boundaries and open questions
-
-<!-- What could be misunderstood? What distinguishes this from nearby concepts?
-Record unresolved questions or competing interpretations explicitly.
--->
-
-## References
-
-<!-- Record authoritative sources in the YAML header. Use this section for
-additional background or notes about those sources.
-Candidate ontology terms can be listed here with a URL and an explanation of
-why they may fit; label them as candidates until the mapping has been reviewed.
--->
+[ARC RO-Crate](https://arc-rdm.org/details/arc-ro-crate/) · [ARC RO-Crate Profile Collection 0.1](https://arc-rdm.org/ro-crate/0.1/)
