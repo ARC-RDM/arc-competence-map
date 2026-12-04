@@ -10,7 +10,7 @@ interface Props {
 const isDemand = Astro.props.metric === 'demand';
 const metricTitle = isDemand ? 'Median cognitive demand' : 'Importance';
 const description = isDemand
-  ? 'Median Bloom rank out of 6 across objectives assigned to each user type. A dash means no assigned objectives.'
+  ? 'Median Bloom rank out of 6 for each user type. Counts show assigned targets and open decisions. A dash means no assigned targets.'
   : 'Draft importance by user type, scored from 0 to 10. A dash means the score is pending.';
 ---
 
@@ -24,7 +24,7 @@ const description = isDemand
     <p id="metric-description">{description}</p>
     <p id="matrix-navigation">Select a concept for its definition, a cell for its competence matrix, or a column heading for the user type.</p>
   </header>
-  <MatrixHighlight class="table-scroll overview-table" role="region" aria-labelledby="overview-heading"
+  <MatrixHighlight class:list={['table-scroll', 'overview-table', { 'demand-table': isDemand }]} role="region" aria-labelledby="overview-heading"
     aria-describedby="metric-description matrix-navigation" tabindex="0" html={isDemand ? demandHtml : importanceHtml} />
   <details class="role-directory">
     <summary>User types</summary>

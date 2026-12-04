@@ -21,9 +21,8 @@ const { concept } = Astro.props;
       {concept.hasObjectives ? (
         <>
           <p>
-            <strong>x</strong> marks an applicable objective. A blank cell means the objective
-            does not apply. “Not assessed in this draft” marks an open decision.
-            Select an audience code for its description.
+            Each cell gives the target Bloom level for that user type. A blank means the focus does
+            not apply. “Not assessed in this draft” marks an open decision. Select a column heading for the user type.
           </p>
           <MatrixHighlight class="table-scroll objective-table" role="region" aria-labelledby="competence-matrix" tabindex="0" html={concept.matrixHtml} />
         </>

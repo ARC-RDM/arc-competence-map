@@ -111,11 +111,12 @@ export const concepts = Array.from(definitions, ([id, doc]) => {
   const matrix = matrices.get(id);
   if (!matrix) throw new Error(`Missing competence matrix for ${id}`);
   const title = heading(doc);
-  const { table, cognitiveDemandByRole } = prepareCompetenceMatrix(firstTable(matrix), matrix.file);
+  const { table, cognitiveDemandByRole, coverageByRole } = prepareCompetenceMatrix(firstTable(matrix), matrix.file);
   return {
     id,
     title: toString(title),
     cognitiveDemandByRole,
+    coverageByRole,
     html: render(doc.file, doc.tree.children.filter((node) => node !== title)),
     matrixHtml: render(matrix.file, [table]),
     hasObjectives: table.children.length > 1,
@@ -149,9 +150,9 @@ function roleSections(): string {
 
 export const rolesHtml = roleSections();
 
-const demandByMatrixUrl = new Map(concepts.map((concept) => [
+const conceptByMatrixUrl = new Map(concepts.map((concept) => [
   routes.get(matrices.get(concept.id)!.file)!,
-  concept.cognitiveDemandByRole,
+  concept,
 ]));
 
 function renderOverview(metric: 'demand' | 'importance'): string {
@@ -175,11 +176,24 @@ function renderOverview(metric: 'demand' | 'importance'): string {
       let value = toString(link);
       let description = value === '—' ? 'importance pending' : `importance ${value} out of 10`;
       if (metric === 'demand') {
-        const demand = demandByMatrixUrl.get(matrixUrl)?.[role.id];
-        if (demand === undefined) throw new Error(`Missing cognitive demand entry for ${matrixUrl}, ${role.id}`);
+        const concept = conceptByMatrixUrl.get(matrixUrl);
+        const demand = concept?.cognitiveDemandByRole[role.id];
+        const coverage = concept?.coverageByRole[role.id];
+        if (!concept || demand === undefined || !coverage) throw new Error(`Missing cognitive demand entry for ${matrixUrl}, ${role.id}`);
         value = demand ?? '—';
         description = demand === null ? 'no assigned objectives' : `median cognitive demand ${demand}`;
         link.children = [{ type: 'text', value }];
+        if (concept.hasObjectives) {
+          const { assigned, open } = coverage;
+          const detail = assigned === 0 && open === 0 ? 'not applicable'
+            : `${assigned}\u00a0${assigned === 1 ? 'target' : 'targets'} · ${open}\u00a0open`;
+          description += `, ${detail}`;
+          link.children.push({
+            type: 'emphasis',
+            data: { hName: 'small', hProperties: { className: ['demand-coverage'] } },
+            children: [{ type: 'text', value: detail }],
+          });
+        }
       }
       if (value === '—') cell.data = { hProperties: { className: ['pending'] } };
       // Every score stays clickable. Tab visits each distinct matrix once per row.
