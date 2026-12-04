@@ -5,6 +5,72 @@
   source: DINI/nestor RDM learning objective matrix, §4.4, pp. 15–16
   url: /research/README_LOM-RDM_V3_eng.pdf#page=15
 
+- id: bloom-remember
+  title: Remember
+  keyword: Remember
+  scope: bloom-category
+  definition: Recall or recognise something learned earlier, such as a term or a fact.
+  source: &bloom_source Krathwohl (2002), table 3
+  url: &bloom_url https://www.chemnet.edu.au/sites/default/files/files/Blooms_taxonomy_2002_Krathwohl.pdf#page=4
+  ontology:
+    id: http://w3id.org/cylo/ont#remembering
+    url: https://allyfri.github.io/cylo/index-en.html#remembering
+
+- id: bloom-understand
+  title: Understand
+  keyword: Understand
+  scope: bloom-category
+  definition: Interpret what something means, for example by explaining it in your own words or giving an example.
+  source: *bloom_source
+  url: *bloom_url
+  ontology:
+    id: http://w3id.org/cylo/ont#understanding
+    url: https://allyfri.github.io/cylo/index-en.html#understanding
+
+- id: bloom-apply
+  title: Apply
+  keyword: Apply
+  scope: bloom-category
+  definition: Use a procedure to carry out a task or solve a problem.
+  source: *bloom_source
+  url: *bloom_url
+  ontology:
+    id: http://w3id.org/cylo/ont#applying
+    url: https://allyfri.github.io/cylo/index-en.html#applying
+
+- id: bloom-analyse
+  title: Analyse
+  keyword: Analyse
+  scope: bloom-category
+  definition: Identify the parts of something and explain how they relate to each other and to the whole.
+  source: *bloom_source
+  url: *bloom_url
+  ontology:
+    id: http://w3id.org/cylo/ont#analyzing
+    url: https://allyfri.github.io/cylo/index-en.html#analyzing
+
+- id: bloom-evaluate
+  title: Evaluate
+  keyword: Evaluate
+  scope: bloom-category
+  definition: Judge how well something meets a set of criteria or standards.
+  source: *bloom_source
+  url: *bloom_url
+  ontology:
+    id: http://w3id.org/cylo/ont#evaluating
+    url: https://allyfri.github.io/cylo/index-en.html#evaluating
+
+- id: bloom-create
+  title: Create
+  keyword: Create
+  scope: bloom-category
+  definition: Combine ideas or materials into an original design, plan, or product.
+  source: *bloom_source
+  url: *bloom_url
+  ontology:
+    id: http://w3id.org/cylo/ont#creating
+    url: https://allyfri.github.io/cylo/index-en.html#creating
+
 - id: rdm
   title: Research data management (RDM)
   keyword: RDM
