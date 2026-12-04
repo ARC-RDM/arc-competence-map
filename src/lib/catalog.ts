@@ -9,6 +9,7 @@ import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 import { parse as parseYaml } from 'yaml';
+import { cognitiveDemandByRole } from './cognitive-demand';
 import { remarkGlossary } from './terms';
 
 const conceptIndex = '/src/concepts/overview.md';
@@ -126,6 +127,7 @@ export const concepts = Array.from(definitions, ([id, doc]) => {
   return {
     id,
     title: toString(title),
+    cognitiveDemandByRole: cognitiveDemandByRole(table, matrix.file),
     html: render(doc.file, doc.tree.children.filter((node) => node !== title)),
     matrixHtml: render(matrix.file, [table]),
     hasObjectives: table.children.length > 1,
