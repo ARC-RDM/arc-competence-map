@@ -6,7 +6,7 @@
 - A blank means the focus does not apply. The text `not assessed in this draft` marks an open decision.
 - Use **Remember, Understand, Apply, Analyse, Evaluate, Create** as the revised Bloom categories, following the [DINI/nestor RDM matrix, §4.4, pp. 15–16](research/README_LOM-RDM_V3_eng.pdf#page=15). The [glossary](src/glossary/terms.yml) maps each label to its published term ID in the draft [Curriculum and Learning Ontology](https://allyfri.github.io/cylo/index-en.html#Cognition).
 - Sort rows by their lowest assigned Bloom rank across roles, placing rows with no targets last. Ties follow Markdown order.
-- Typical cognitive demand for a concept and user type is the median of the assigned ranks in that role’s column, expressed out of six (`2/6`). Report both middle ranks when they differ (`2/6–5/6`). A dash means there are no assigned targets. Show assigned targets and open decisions alongside the median for drafted rows.
+- Typical cognitive demand for a concept and user type is the median of the assigned ranks in that role’s column, expressed out of six (`2/6`). Report both middle ranks when they differ (`2/6–5/6`). A dash means there are no assigned targets.
 - The site overview opens with median cognitive demand. Its **Importance** view uses the human-maintained **0–10** estimates. Both views link each concept–role cell to its competence matrix.
 - Working direction: compose pages from sections supporting those objectives. Sections may address multiple categories and use reader-facing headings.
 

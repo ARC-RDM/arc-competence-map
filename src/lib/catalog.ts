@@ -176,24 +176,11 @@ function renderOverview(metric: 'demand' | 'importance'): string {
       let value = toString(link);
       let description = value === '—' ? 'importance pending' : `importance ${value} out of 10`;
       if (metric === 'demand') {
-        const concept = conceptByMatrixUrl.get(matrixUrl);
-        const demand = concept?.cognitiveDemandByRole[role.id];
-        const coverage = concept?.coverageByRole[role.id];
-        if (!concept || demand === undefined || !coverage) throw new Error(`Missing cognitive demand entry for ${matrixUrl}, ${role.id}`);
+        const demand = conceptByMatrixUrl.get(matrixUrl)?.cognitiveDemandByRole[role.id];
+        if (demand === undefined) throw new Error(`Missing cognitive demand entry for ${matrixUrl}, ${role.id}`);
         value = demand ?? '—';
         description = demand === null ? 'no assigned objectives' : `median cognitive demand ${demand}`;
         link.children = [{ type: 'text', value }];
-        if (concept.hasObjectives) {
-          const { assigned, open } = coverage;
-          const detail = assigned === 0 && open === 0 ? 'not applicable'
-            : `${assigned}\u00a0${assigned === 1 ? 'target' : 'targets'} · ${open}\u00a0open`;
-          description += `, ${detail}`;
-          link.children.push({
-            type: 'emphasis',
-            data: { hName: 'small', hProperties: { className: ['demand-coverage'] } },
-            children: [{ type: 'text', value: detail }],
-          });
-        }
       }
       if (value === '—') cell.data = { hProperties: { className: ['pending'] } };
       // Every score stays clickable. Tab visits each distinct matrix once per row.
