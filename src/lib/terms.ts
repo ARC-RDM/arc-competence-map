@@ -23,7 +23,7 @@ function glossaryLink(term: Term, text: string): Link {
   return {
     type: 'link',
     url: `/glossary/#${term.id}`,
-    data: { hProperties: { className: ['glossary-term'], 'aria-description': term.definition } },
+    data: { hProperties: { className: ['glossary-term'], 'data-definition': term.definition } },
     children: [{ type: 'text', value: text }],
   };
 }

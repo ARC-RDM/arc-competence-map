@@ -2,7 +2,7 @@
 
 <script>
   const tip = document.querySelector<HTMLElement>('#glossary-tooltip')!;
-  let active: HTMLAnchorElement | undefined;
+  let active: HTMLButtonElement | undefined;
   let hideTimer: number;
 
   function hide() {
@@ -12,15 +12,15 @@
     tip.hidden = true;
   }
 
-  function show(link: HTMLAnchorElement) {
+  function show(button: HTMLButtonElement, definition: string) {
     hide();
-    active = link;
-    tip.textContent = link.getAttribute('aria-description');
+    active = button;
+    tip.textContent = definition;
     tip.hidden = false;
-    link.setAttribute('aria-describedby', tip.id);
+    button.setAttribute('aria-describedby', tip.id);
 
     // The popup lives outside any horizontally scrollable matrix.
-    const rect = link.getBoundingClientRect();
+    const rect = button.getBoundingClientRect();
     const gap = 4;
     const edge = 8;
     const left = Math.min(rect.left, document.documentElement.clientWidth - tip.offsetWidth - edge);
@@ -32,22 +32,43 @@
     tip.style.top = `${Math.max(edge, top)}px`;
   }
 
-  // Give the pointer time to cross the gap between the word and its explanation.
+  // Give the pointer time to cross from the icon to its explanation.
   function leave() {
     window.clearTimeout(hideTimer);
-    hideTimer = window.setTimeout(hide, 180);
+    hideTimer = window.setTimeout(() => {
+      if (!active?.matches(':hover, :focus-visible') && !tip.matches(':hover')) hide();
+    }, 180);
   }
 
   for (const link of document.querySelectorAll<HTMLAnchorElement>('.glossary-term')) {
-    link.addEventListener('focus', () => show(link));
-    link.addEventListener('blur', leave);
-    link.addEventListener('pointerenter', (event) => {
-      if (event.pointerType !== 'touch') show(link);
+    const definition = link.dataset.definition;
+    if (!definition) continue;
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'glossary-help';
+    button.textContent = '?';
+    button.setAttribute('aria-label', `Definition of ${link.textContent}`);
+
+    const group = document.createElement('span');
+    group.className = 'glossary-reference';
+    link.replaceWith(group);
+    group.append(link, button);
+
+    const open = () => show(button, definition);
+    button.addEventListener('focus', open);
+    button.addEventListener('blur', leave);
+    button.addEventListener('click', open);
+    button.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'touch') open();
     });
-    link.addEventListener('pointerleave', leave);
+    button.addEventListener('pointerleave', leave);
   }
   tip.addEventListener('pointerenter', () => window.clearTimeout(hideTimer));
   tip.addEventListener('pointerleave', leave);
+  document.addEventListener('pointerdown', (event) => {
+    if (active && event.target !== active && event.target !== tip) hide();
+  });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') hide();
   });
@@ -56,12 +77,32 @@
 </script>
 
 <style>
+  :global(.glossary-reference) { white-space: nowrap; }
   :global(a.glossary-term) {
     color: inherit;
     text-decoration-line: underline;
     text-decoration-style: dotted;
     text-underline-offset: 0.18em;
   }
+  :global(.glossary-help) {
+    display: inline-grid;
+    place-items: center;
+    width: 1.25em;
+    height: 1.25em;
+    margin-inline-start: .25em;
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--site-muted);
+    font-family: inherit;
+    font-size: .85em;
+    font-weight: 600;
+    line-height: 1;
+    vertical-align: .08em;
+    cursor: help;
+  }
+  :global(.glossary-help:is(:hover, :focus-visible)) { color: var(--site-primary); }
   #glossary-tooltip {
     position: fixed;
     z-index: 20;
