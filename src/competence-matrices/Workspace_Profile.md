@@ -7,5 +7,5 @@ status: draft
 
 [Concept definition](../concepts/Workspace_Profile.md) · [Layout and group codes](overview.md)
 
-| Conceptual understanding objective | Bloom | [WU](../user-stories/overview.md#workspace-user-wu) | [FM](../user-stories/overview.md#facility-manager-fm) | [PI](../user-stories/overview.md#principal-investigator-pi) | [IDM](../user-stories/overview.md#institutional-decision-maker-idm) | [IP](../user-stories/overview.md#infrastructure-provider-ip) | [DS](../user-stories/overview.md#data-steward-ds) | [DEV](../user-stories/overview.md#rdm-software-developer-dev) | [AR](../user-stories/overview.md#arc-reuser-ar) | [DC](../user-stories/overview.md#data-curator-dc) | [AS](../user-stories/overview.md#agentic-system-as) |
+| Conceptual understanding objective | Bloom | [WU](../user-stories/overview.md#role-wu) | [FM](../user-stories/overview.md#role-fm) | [PI](../user-stories/overview.md#role-pi) | [IDM](../user-stories/overview.md#role-idm) | [IP](../user-stories/overview.md#role-ip) | [DS](../user-stories/overview.md#role-ds) | [DEV](../user-stories/overview.md#role-dev) | [AR](../user-stories/overview.md#role-ar) | [DC](../user-stories/overview.md#role-dc) | [AS](../user-stories/overview.md#role-as) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
