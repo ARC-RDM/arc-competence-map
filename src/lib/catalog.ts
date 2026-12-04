@@ -100,14 +100,7 @@ function render(file: string, children: RootContent[]): string {
             if (!link.url.startsWith('/#role-')) return;
             const role = userTypes.get(link.url.slice(2));
             if (!role) throw new Error(`Unknown user type ${link.url} in ${file}`);
-            const code = toString(link);
-            link.data ??= {};
-            link.data.hProperties = {
-              ...link.data.hProperties,
-              ariaLabel: `${code} (${role.name})`,
-              'data-definition': role.name,
-              'data-tooltip-label': `Expand ${code}`,
-            };
+            link.children = [{ type: 'text', value: role.name }];
           });
         }
       });
@@ -123,6 +116,13 @@ function firstTable(doc: Document): Table {
 }
 
 const userTypes = readUserTypes();
+
+export interface MatrixRole {
+  id: string;
+  name: string;
+}
+
+export const matrixRoles: MatrixRole[] = Array.from(userTypes, ([id, { name }]) => ({ id, name }));
 
 export const concepts = Array.from(definitions, ([id, doc]) => {
   const matrix = matrices.get(id);
@@ -180,7 +180,9 @@ function renderOverview(metric: 'demand' | 'importance'): string {
     const link = cell.children.find((node) => node.type === 'link');
     const id = link?.url.match(/#(role-[a-z0-9-]+)$/)?.[1];
     if (!id) throw new Error(`Missing linked role ID in overview header "${toString(cell)}"`);
-    return { id, label: toString(cell) };
+    const role = userTypes.get(id);
+    if (!role) throw new Error(`Unknown user type ${id} in ${importanceIndex}`);
+    return { id, name: role.name };
   });
 
   for (const row of rows) {
@@ -203,7 +205,7 @@ function renderOverview(metric: 'demand' | 'importance'): string {
       if (value === '—') cell.data = { hProperties: { className: ['pending'] } };
       // Every score stays clickable. Tab visits each distinct matrix once per row.
       link.data = { hProperties: {
-        ariaLabel: `${title} matrix, ${role.label}, ${description}`,
+        ariaLabel: `${title} matrix, ${role.name}, ${description}`,
         tabIndex: matrixLinks.has(matrixUrl) ? -1 : undefined,
       } };
       matrixLinks.add(matrixUrl);
