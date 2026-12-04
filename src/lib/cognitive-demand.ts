@@ -1,12 +1,15 @@
 import type { Table, TableCell } from 'mdast';
 import { toString } from 'mdast-util-to-string';
 import { visit } from 'unist-util-visit';
-import { cognitiveTargetForCell, cognitiveTermsByLabel, type CognitiveTerm } from './terms';
+import { cognitiveTargetsForCell, cognitiveTermsByLabel, type CognitiveTerm } from './terms';
 
-function medianDemand(terms: readonly CognitiveTerm[]) {
-  if (terms.length === 0) return null;
+function highestRequiredRank(targets: readonly CognitiveTerm[]) {
+  return Math.max(...targets.map((term) => term.rank));
+}
 
-  const ranks = terms.map((term) => term.rank).sort((a, b) => a - b);
+function medianDemand(ranks: number[]) {
+  if (ranks.length === 0) return null;
+  ranks.sort((a, b) => a - b);
   const lower = ranks[Math.floor((ranks.length - 1) / 2)];
   const upper = ranks[Math.floor(ranks.length / 2)];
   const scaleSize = cognitiveTermsByLabel.size;
@@ -14,9 +17,13 @@ function medianDemand(terms: readonly CognitiveTerm[]) {
   return { lower, upper, label };
 }
 
-/** Return the middle rank(s) out of six, or null when no objectives apply. */
-export function medianCognitiveDemand(terms: readonly CognitiveTerm[]): string | null {
-  return medianDemand(terms)?.label ?? null;
+/** Each cell contributes its highest required rank. A single term is a one-target cell. */
+export function medianCognitiveDemand(cells: readonly (CognitiveTerm | readonly CognitiveTerm[])[]): string | null {
+  const ranks = cells.flatMap((cell) => {
+    if ('rank' in cell) return [cell.rank];
+    return cell.length ? [highestRequiredRank(cell)] : [];
+  });
+  return medianDemand(ranks)?.label ?? null;
 }
 
 // Older matrices store one level per row and mark its applicable role cells with x.
@@ -57,7 +64,7 @@ export function prepareCompetenceMatrix(source: Table, file: string) {
     });
     if (!roleId || roleId in demand) throw new Error(`Invalid or duplicate role header "${toString(cell)}" in ${file}`);
 
-    const targets: CognitiveTerm[] = [];
+    const assignedRanks: number[] = [];
     let open = 0;
     for (const [index, objective] of objectives.entries()) {
       const targetCell = objective.row.children[column];
@@ -67,18 +74,19 @@ export function prepareCompetenceMatrix(source: Table, file: string) {
         open++;
         continue;
       }
-      const target = cognitiveTargetForCell(value);
-      if (!target) throw new Error(`Invalid Bloom target "${value}" for ${roleId}, objective ${index + 1} in ${file}`);
+      const targets = cognitiveTargetsForCell(value);
+      if (!targets?.length) throw new Error(`Invalid Bloom target "${value}" for ${roleId}, objective ${index + 1} in ${file}`);
+      const highestRank = highestRequiredRank(targets);
       targetCell.data ??= {};
       targetCell.data.hProperties ??= {};
-      targetCell.data.hProperties['data-sort-low'] = target.rank;
-      targets.push(target);
-      objective.lowestRank = Math.min(objective.lowestRank, target.rank);
+      targetCell.data.hProperties['data-sort-low'] = highestRank;
+      assignedRanks.push(highestRank);
+      for (const target of targets) objective.lowestRank = Math.min(objective.lowestRank, target.rank);
     }
-    const median = medianDemand(targets);
+    const median = medianDemand(assignedRanks);
     mediansByRole[roleId] = median;
     demand[roleId] = median?.label ?? null;
-    coverageByRole[roleId] = { assigned: targets.length, open };
+    coverageByRole[roleId] = { assigned: assignedRanks.length, open };
   }
   const sortedRows = objectives.sort((a, b) => a.lowestRank - b.lowestRank).map(({ row }) => row);
   return {

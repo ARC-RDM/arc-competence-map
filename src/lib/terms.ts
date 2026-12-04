@@ -45,12 +45,20 @@ for (const [index, term] of cognitiveTerms.entries()) {
   }
 }
 
-export function cognitiveTargetForCell(text: string): CognitiveTerm | undefined {
-  const separator = ' — ';
-  const end = text.indexOf(separator);
-  if (end < 0) return cognitiveTermsByLabel.get(text);
-  if (!text.slice(end + separator.length).trim()) return undefined;
-  return cognitiveTermsByLabel.get(text.slice(0, end));
+const targetSeparator = ' + ';
+const outcomeSeparator = ' — ';
+
+export function cognitiveTargetsForCell(text: string): CognitiveTerm[] | undefined {
+  const end = text.indexOf(outcomeSeparator);
+  if (end >= 0 && !text.slice(end + outcomeSeparator.length).trim()) return undefined;
+  const labels = end < 0 ? text : text.slice(0, end);
+  const targets: CognitiveTerm[] = [];
+  for (const label of labels.split(targetSeparator)) {
+    const term = cognitiveTermsByLabel.get(label);
+    if (!term) return undefined;
+    targets.push(term);
+  }
+  return targets;
 }
 
 function glossaryLink(term: Term, text: string): Link {
@@ -62,21 +70,35 @@ function glossaryLink(term: Term, text: string): Link {
   };
 }
 
-function linkCognitiveTarget(cell: TableCell) {
-  const term = cognitiveTargetForCell(toString(cell));
-  if (!term) return;
-
-  // Keep the outcome, its formatting, and any explicit link on the target intact.
-  let children = cell.children;
-  let first = children[0];
-  while (first?.type === 'strong' || first?.type === 'emphasis' || first?.type === 'delete') {
-    children = first.children;
-    first = children[0];
+// Use the label's text offset so an identical word in the outcome keeps its own formatting.
+function linkTargetAt(children: TableCell['children'], offset: number, term: CognitiveTerm) {
+  for (const [index, node] of children.entries()) {
+    const length = toString(node).length;
+    if (offset >= length) {
+      offset -= length;
+      continue;
+    }
+    if (node.type === 'strong' || node.type === 'emphasis' || node.type === 'delete') {
+      linkTargetAt(node.children, offset, term);
+    } else if (node.type === 'text' && node.value.startsWith(term.keyword, offset)) {
+      const replacement: TableCell['children'] = [glossaryLink(term, term.keyword)];
+      if (offset > 0) replacement.unshift({ type: 'text', value: node.value.slice(0, offset) });
+      const rest = node.value.slice(offset + term.keyword.length);
+      if (rest) replacement.push({ type: 'text', value: rest });
+      children.splice(index, 1, ...replacement);
+    }
+    return;
   }
-  if (first?.type !== 'text' || !first.value.startsWith(term.keyword)) return;
-  const rest = first.value.slice(term.keyword.length);
-  children[0] = glossaryLink(term, term.keyword);
-  if (rest) children.splice(1, 0, { type: 'text', value: rest });
+}
+
+function linkCognitiveTargets(cell: TableCell) {
+  const targets = cognitiveTargetsForCell(toString(cell));
+  if (!targets) return;
+  let offset = 0;
+  for (const term of targets) {
+    linkTargetAt(cell.children, offset, term);
+    offset += term.keyword.length + targetSeparator.length;
+  }
 }
 
 // Follow the ARC dictionary's remark convention for terms used throughout the catalog.
@@ -104,7 +126,7 @@ export const remarkGlossary: Plugin<[], Root> = () => (tree) => {
       if (!isTarget) continue;
       for (const row of rows) {
         const cell = row.children[column];
-        if (cell) linkCognitiveTarget(cell);
+        if (cell) linkCognitiveTargets(cell);
       }
     }
   });
