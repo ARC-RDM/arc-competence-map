@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import MatrixHighlight from '../components/MatrixHighlight.astro';
 import { importanceHtml, rolesHtml } from '../lib/catalog';
 
 const title = 'ARC concept overview';
@@ -11,8 +12,8 @@ const title = 'ARC concept overview';
     <p>Draft importance by user type, scored from 0 to 10. A dash (—) means pending.</p>
     <p id="matrix-navigation">Select a concept for its definition, a cell for its competence matrix, or a column heading for the user type.</p>
   </header>
-  <div class="table-scroll importance-table" role="region" aria-labelledby="importance-heading"
-    aria-describedby="matrix-navigation" tabindex="0" set:html={importanceHtml} />
+  <MatrixHighlight class="table-scroll importance-table" role="region" aria-labelledby="importance-heading"
+    aria-describedby="matrix-navigation" tabindex="0" html={importanceHtml} />
   <details class="role-directory">
     <summary>User types</summary>
     <div id="user-types" class="roles" set:html={rolesHtml} />

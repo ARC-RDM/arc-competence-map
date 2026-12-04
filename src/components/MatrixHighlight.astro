@@ -1,0 +1,64 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+  html: string;
+}
+
+const { html, ...attributes } = Astro.props;
+---
+
+<div {...attributes} data-matrix-highlight set:html={html} />
+
+<script>
+  for (const table of document.querySelectorAll<HTMLTableElement>('[data-matrix-highlight] table')) {
+    let active: HTMLTableCellElement | null = null;
+
+    function cellAt(target: EventTarget | null) {
+      const cell = target instanceof Element ? target.closest<HTMLTableCellElement>('th, td') : null;
+      return cell?.closest('table') === table ? cell : null;
+    }
+
+    function mark(cell: HTMLTableCellElement, on: boolean) {
+      cell.toggleAttribute('data-active-cell', on);
+      cell.parentElement?.querySelector('th[scope="row"]')?.toggleAttribute('data-coordinate', on);
+      table.tHead?.rows[0]?.cells[cell.cellIndex]?.toggleAttribute('data-coordinate', on);
+    }
+
+    function select(cell: HTMLTableCellElement | null) {
+      if (cell === active) return;
+      if (active) mark(active, false);
+      if (cell) mark(cell, true);
+      active = cell;
+    }
+
+    table.addEventListener('pointerover', (event) => {
+      if (event.pointerType !== 'touch') select(cellAt(event.target));
+    });
+    table.addEventListener('pointerleave', () => select(cellAt(document.activeElement)));
+    table.addEventListener('focusin', (event) => select(cellAt(event.target)));
+    table.addEventListener('focusout', (event) => {
+      select(cellAt(event.relatedTarget) ?? table.querySelector<HTMLTableCellElement>('th:hover, td:hover'));
+    });
+    table.dataset.highlightReady = '';
+  }
+</script>
+
+<style is:global>
+  [data-matrix-highlight] [data-active-cell],
+  [data-matrix-highlight] table:not([data-highlight-ready]) :is(th, td):is(:hover, :focus-within) {
+    outline: 2px solid var(--site-accent);
+    outline-offset: -2px;
+  }
+
+  [data-matrix-highlight] th[data-coordinate] {
+    --matrix-link: var(--site-accent);
+    color: var(--site-accent);
+  }
+  [data-matrix-highlight] th[data-coordinate][scope="col"] {
+    border-bottom-color: var(--site-accent);
+  }
+  [data-matrix-highlight] th[data-coordinate][scope="row"] {
+    background-image: linear-gradient(to right, var(--site-accent) 3px, transparent 3px);
+  }
+</style>
