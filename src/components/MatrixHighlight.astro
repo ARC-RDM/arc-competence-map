@@ -51,6 +51,7 @@ const { html, ...attributes } = Astro.props;
     table.addEventListener('focusout', (event) => {
       select(cellAt(event.relatedTarget) ?? table.querySelector<HTMLTableCellElement>('th:hover, td:hover'));
     });
+    table.closest('[data-role-matrix]')?.addEventListener('role-columns-change', () => select(null));
     table.dataset.highlightReady = '';
   }
 </script>
