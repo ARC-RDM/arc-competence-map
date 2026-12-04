@@ -6,18 +6,44 @@ import { visit } from 'unist-util-visit';
 import { parse } from 'yaml';
 import source from '../glossary/terms.yml?raw';
 
-interface Term {
+interface OntologyReference {
+  id: string;
+  url: string;
+}
+
+interface GlossaryEntry {
   id: string;
   title: string;
   keyword: string;
   definition: string;
   source: string;
   url: string;
-  scope?: 'bloom-category';
-  ontology?: { id: string; url: string };
+  ontology?: OntologyReference;
 }
 
+export interface CognitiveTerm extends GlossaryEntry {
+  scope: 'bloom-category';
+  rank: 1 | 2 | 3 | 4 | 5 | 6;
+  ontology: OntologyReference;
+}
+
+type Term = CognitiveTerm | (GlossaryEntry & { scope?: undefined });
+
 export const terms: Term[] = parse(source);
+
+const cognitiveTerms = terms.filter((term) => term.scope === 'bloom-category').sort((a, b) => a.rank - b.rank);
+export const cognitiveTermsByLabel: ReadonlyMap<string, CognitiveTerm> = new Map(
+  cognitiveTerms.map((term) => [term.keyword, term]),
+);
+
+if (cognitiveTerms.length !== 6 || cognitiveTermsByLabel.size !== 6) {
+  throw new Error('The glossary must define six Bloom categories with distinct labels.');
+}
+for (const [index, term] of cognitiveTerms.entries()) {
+  if (term.rank !== index + 1 || !term.keyword?.trim() || !term.ontology?.id || !term.ontology?.url) {
+    throw new Error(`Invalid Bloom category ${term.id}. Check its label, rank (1–6), and ontology reference.`);
+  }
+}
 
 function glossaryLink(term: Term, text: string): Link {
   return {
@@ -27,8 +53,6 @@ function glossaryLink(term: Term, text: string): Link {
     children: [{ type: 'text', value: text }],
   };
 }
-
-const bloomCategories = new Map(terms.filter((term) => term.scope === 'bloom-category').map((term) => [term.keyword, term]));
 
 // Follow the ARC dictionary's remark convention for terms used throughout the catalog.
 const replacements: FindAndReplaceList = terms.filter((term) => !term.scope).map((term) => {
@@ -48,7 +72,7 @@ export const remarkGlossary: Plugin<[], Root> = () => (tree) => {
     for (const row of table.children.slice(1)) {
       const cell = row.children[column];
       if (!cell) continue;
-      const term = bloomCategories.get(toString(cell));
+      const term = cognitiveTermsByLabel.get(toString(cell));
       if (term) findAndReplace(cell, [term.keyword, (text: string) => glossaryLink(term, text)], { ignore });
     }
   });

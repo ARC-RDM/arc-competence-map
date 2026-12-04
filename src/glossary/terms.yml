@@ -9,6 +9,7 @@
   title: Remember
   keyword: Remember
   scope: bloom-category
+  rank: 1
   definition: Recall or recognise something learned earlier, such as a term or a fact.
   source: &bloom_source Krathwohl (2002), table 3
   url: &bloom_url https://www.chemnet.edu.au/sites/default/files/files/Blooms_taxonomy_2002_Krathwohl.pdf#page=4
@@ -20,6 +21,7 @@
   title: Understand
   keyword: Understand
   scope: bloom-category
+  rank: 2
   definition: Interpret what something means, for example by explaining it in your own words or giving an example.
   source: *bloom_source
   url: *bloom_url
@@ -31,6 +33,7 @@
   title: Apply
   keyword: Apply
   scope: bloom-category
+  rank: 3
   definition: Use a procedure to carry out a task or solve a problem.
   source: *bloom_source
   url: *bloom_url
@@ -42,6 +45,7 @@
   title: Analyse
   keyword: Analyse
   scope: bloom-category
+  rank: 4
   definition: Identify the parts of something and explain how they relate to each other and to the whole.
   source: *bloom_source
   url: *bloom_url
@@ -53,6 +57,7 @@
   title: Evaluate
   keyword: Evaluate
   scope: bloom-category
+  rank: 5
   definition: Judge how well something meets a set of criteria or standards.
   source: *bloom_source
   url: *bloom_url
@@ -64,6 +69,7 @@
   title: Create
   keyword: Create
   scope: bloom-category
+  rank: 6
   definition: Combine ideas or materials into an original design, plan, or product.
   source: *bloom_source
   url: *bloom_url
