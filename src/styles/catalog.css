@@ -110,6 +110,7 @@ tbody th { font-weight: 550; }
   max-width: 100%;
   max-block-size: 80dvh;
   margin-block: 1.25rem;
+  border-inline: 1px solid var(--site-border);
   overflow: auto;
 }
 .table-scroll table {
