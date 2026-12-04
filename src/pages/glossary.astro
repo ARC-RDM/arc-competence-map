@@ -9,7 +9,10 @@ import { terms } from '../lib/terms';
     <section class="prose" aria-labelledby={term.id}>
       <h2 id={term.id}>{term.title}</h2>
       <p>{term.definition}</p>
-      <p><a href={term.url}>{term.source}</a></p>
+      <p>
+        {term.ontology && <>Term ID <a href={term.ontology.url}><code>{term.ontology.id}</code></a> · </>}
+        <a href={term.url}>{term.source}</a>
+      </p>
     </section>
   ))}
 </Layout>
