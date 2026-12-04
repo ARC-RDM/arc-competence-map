@@ -42,7 +42,10 @@ const { html, roles, variant, labelledBy, describedBy } = Astro.props;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'matrix-sort';
-      link.after(button);
+      const heading = document.createElement('span');
+      heading.className = 'matrix-role-heading';
+      link.replaceWith(heading);
+      heading.append(link, button);
       return [{ cell, button, role: link.textContent }];
     });
 
@@ -90,10 +93,16 @@ const { html, roles, variant, labelledBy, describedBy } = Astro.props;
 </script>
 
 <style>
+  :global(.matrix-role-heading) {
+    display: inline-flex;
+    max-inline-size: 100%;
+    align-items: center;
+    gap: .2em;
+  }
   :global(.matrix-sort) {
+    flex: none;
     min-width: 1.5rem;
     min-height: 1.5rem;
-    margin-inline-start: .2em;
     padding: 0 .15em;
     border: 0;
     border-radius: .2rem;

@@ -106,7 +106,7 @@ thead th { background: var(--site-soft); font-weight: 650; }
 tbody th { font-weight: 550; }
 .table-scroll {
   --matrix-label-width: clamp(8rem, 34vw, 15rem);
-  --matrix-role-width: 7.75rem;
+  --matrix-role-width: 10rem;
   max-width: 100%;
   max-block-size: 80dvh;
   margin-block: 1.25rem;
@@ -132,7 +132,6 @@ tbody th { font-weight: 550; }
 .table-scroll a:hover { color: var(--site-ink); }
 .objective-table {
   --matrix-label-width: clamp(8.5rem, 42vw, 18rem);
-  --matrix-role-width: 9rem;
 }
 .objective-table td { font-size: .875rem; }
 .overview-table { font-variant-numeric: tabular-nums; }
