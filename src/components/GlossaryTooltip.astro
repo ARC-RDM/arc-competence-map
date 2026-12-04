@@ -1,0 +1,79 @@
+<div id="glossary-tooltip" role="tooltip" hidden></div>
+
+<script>
+  const tip = document.querySelector<HTMLElement>('#glossary-tooltip')!;
+  let active: HTMLAnchorElement | undefined;
+  let hideTimer: number;
+
+  function hide() {
+    window.clearTimeout(hideTimer);
+    active?.removeAttribute('aria-describedby');
+    active = undefined;
+    tip.hidden = true;
+  }
+
+  function show(link: HTMLAnchorElement) {
+    hide();
+    active = link;
+    tip.textContent = link.getAttribute('aria-description');
+    tip.hidden = false;
+    link.setAttribute('aria-describedby', tip.id);
+
+    // The popup lives outside any horizontally scrollable matrix.
+    const rect = link.getBoundingClientRect();
+    const gap = 4;
+    const edge = 8;
+    const left = Math.min(rect.left, document.documentElement.clientWidth - tip.offsetWidth - edge);
+    const below = rect.bottom + gap;
+    const top = below + tip.offsetHeight > window.innerHeight - edge
+      ? rect.top - tip.offsetHeight - gap
+      : below;
+    tip.style.left = `${Math.max(edge, left)}px`;
+    tip.style.top = `${Math.max(edge, top)}px`;
+  }
+
+  // Give the pointer time to cross the gap between the word and its explanation.
+  function leave() {
+    window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(hide, 180);
+  }
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.glossary-term')) {
+    link.addEventListener('focus', () => show(link));
+    link.addEventListener('blur', leave);
+    link.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'touch') show(link);
+    });
+    link.addEventListener('pointerleave', leave);
+  }
+  tip.addEventListener('pointerenter', () => window.clearTimeout(hideTimer));
+  tip.addEventListener('pointerleave', leave);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') hide();
+  });
+  window.addEventListener('scroll', hide, { capture: true, passive: true });
+  window.addEventListener('resize', hide);
+</script>
+
+<style>
+  :global(a.glossary-term) {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.18em;
+  }
+  #glossary-tooltip {
+    position: fixed;
+    z-index: 20;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(21rem, calc(100vw - 1rem));
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--site-border);
+    border-radius: 0.35rem;
+    background: var(--site-ink);
+    color: var(--site-surface);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+</style>
