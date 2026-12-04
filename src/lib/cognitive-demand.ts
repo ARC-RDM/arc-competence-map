@@ -1,7 +1,7 @@
-import type { Table } from 'mdast';
+import type { Table, TableCell } from 'mdast';
 import { toString } from 'mdast-util-to-string';
 import { visit } from 'unist-util-visit';
-import { cognitiveTermsByLabel, type CognitiveTerm } from './terms';
+import { cognitiveTargetForCell, cognitiveTermsByLabel, type CognitiveTerm } from './terms';
 
 /** Return the middle rank(s) out of six, or null when no objectives apply. */
 export function medianCognitiveDemand(terms: readonly CognitiveTerm[]): string | null {
@@ -14,34 +14,65 @@ export function medianCognitiveDemand(terms: readonly CognitiveTerm[]): string |
   return lower === upper ? `${lower}/${scaleSize}` : `${lower}/${scaleSize}–${upper}/${scaleSize}`;
 }
 
-export function prepareCompetenceMatrix(table: Table, file: string) {
+// Older matrices store one level per row and mark its applicable role cells with x.
+function roleTargetTable(table: Table, file: string): Table {
+  const bloomColumn = table.children[0].children.findIndex((cell) => toString(cell) === 'Bloom');
+  if (bloomColumn < 0) return table;
+  return {
+    ...table,
+    align: table.align?.filter((_, column) => column !== bloomColumn),
+    children: table.children.map((row, index) => {
+      const label = toString(row.children[bloomColumn]);
+      if (index > 0 && !cognitiveTermsByLabel.has(label)) {
+        throw new Error(`Unknown Bloom category "${label}" for objective ${index} in ${file}`);
+      }
+      const cells = row.children.filter((_, column) => column !== bloomColumn);
+      const children = cells.map((cell, column): TableCell => {
+        if (index === 0 && column === 0) return { ...cell, children: [{ type: 'text', value: 'Objective focus' }] };
+        if (index === 0 || column === 0 || toString(cell) !== 'x') return cell;
+        return { ...cell, children: [{ type: 'text', value: label }] };
+      });
+      return { ...row, children };
+    }),
+  };
+}
+
+export function prepareCompetenceMatrix(source: Table, file: string) {
+  const table = roleTargetTable(source, file);
   const [header, ...rows] = table.children;
-  const bloomColumn = header.children.findIndex((cell) => toString(cell) === 'Bloom');
-  if (bloomColumn < 0) throw new Error(`Missing Bloom column in ${file}`);
-
-  const objectives = rows.map((row, index) => {
-    const label = toString(row.children[bloomColumn]);
-    const term = cognitiveTermsByLabel.get(label);
-    if (!term) throw new Error(`Unknown Bloom category "${label}" for objective ${index + 1} in ${file}`);
-    return { row, term };
-  });
-
+  const objectives = rows.map((row) => ({ row, lowestRank: cognitiveTermsByLabel.size + 1 }));
   const demand: Record<string, string | null> = {};
+  const coverageByRole: Record<string, { assigned: number; open: number }> = {};
   for (const [column, cell] of header.children.entries()) {
-    if (column === 0 || column === bloomColumn) continue;
+    if (column === 0) continue;
     let roleId: string | undefined;
     visit(cell, 'link', (link) => {
       roleId = link.url.match(/#(role-[a-z0-9-]+)$/)?.[1];
     });
     if (!roleId || roleId in demand) throw new Error(`Invalid or duplicate role header "${toString(cell)}" in ${file}`);
 
-    const assigned = objectives.filter(({ row }) => toString(row.children[column]) === 'x');
-    demand[roleId] = medianCognitiveDemand(assigned.map(({ term }) => term));
+    const targets: CognitiveTerm[] = [];
+    let open = 0;
+    for (const [index, objective] of objectives.entries()) {
+      const value = toString(objective.row.children[column]);
+      if (!value) continue;
+      if (value === 'not assessed in this draft') {
+        open++;
+        continue;
+      }
+      const target = cognitiveTargetForCell(value);
+      if (!target) throw new Error(`Invalid Bloom target "${value}" for ${roleId}, objective ${index + 1} in ${file}`);
+      targets.push(target);
+      objective.lowestRank = Math.min(objective.lowestRank, target.rank);
+    }
+    demand[roleId] = medianCognitiveDemand(targets);
+    coverageByRole[roleId] = { assigned: targets.length, open };
   }
-  const sortedRows = objectives.sort((a, b) => a.term.rank - b.term.rank).map(({ row }) => row);
+  const sortedRows = objectives.sort((a, b) => a.lowestRank - b.lowestRank).map(({ row }) => row);
   return {
     table: { ...table, children: [header, ...sortedRows] },
     cognitiveDemandByRole: demand,
+    coverageByRole,
   };
 }
 

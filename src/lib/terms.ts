@@ -1,4 +1,4 @@
-import type { Link, Root } from 'mdast';
+import type { Link, Root, TableCell } from 'mdast';
 import { findAndReplace, type FindAndReplaceList } from 'mdast-util-find-and-replace';
 import { toString } from 'mdast-util-to-string';
 import type { Plugin } from 'unified';
@@ -45,6 +45,14 @@ for (const [index, term] of cognitiveTerms.entries()) {
   }
 }
 
+export function cognitiveTargetForCell(text: string): CognitiveTerm | undefined {
+  const separator = ' — ';
+  const end = text.indexOf(separator);
+  if (end < 0) return cognitiveTermsByLabel.get(text);
+  if (!text.slice(end + separator.length).trim()) return undefined;
+  return cognitiveTermsByLabel.get(text.slice(0, end));
+}
+
 function glossaryLink(term: Term, text: string): Link {
   return {
     type: 'link',
@@ -52,6 +60,23 @@ function glossaryLink(term: Term, text: string): Link {
     data: { hProperties: { className: ['glossary-term'], 'data-definition': term.definition } },
     children: [{ type: 'text', value: text }],
   };
+}
+
+function linkCognitiveTarget(cell: TableCell) {
+  const term = cognitiveTargetForCell(toString(cell));
+  if (!term) return;
+
+  // Keep the outcome, its formatting, and any explicit link on the target intact.
+  let children = cell.children;
+  let first = children[0];
+  while (first?.type === 'strong' || first?.type === 'emphasis' || first?.type === 'delete') {
+    children = first.children;
+    first = children[0];
+  }
+  if (first?.type !== 'text' || !first.value.startsWith(term.keyword)) return;
+  const rest = first.value.slice(term.keyword.length);
+  children[0] = glossaryLink(term, term.keyword);
+  if (rest) children.splice(1, 0, { type: 'text', value: rest });
 }
 
 // Follow the ARC dictionary's remark convention for terms used throughout the catalog.
@@ -65,15 +90,22 @@ const replacements: FindAndReplaceList = terms.filter((term) => !term.scope).map
 
 export const remarkGlossary: Plugin<[], Root> = () => (tree) => {
   const ignore = ['heading', 'link', 'linkReference', 'image', 'imageReference', 'code', 'inlineCode', 'html'];
-  // A verb such as "Understand" designates a taxonomy term in the Bloom column.
+  // Verbs are glossary terms in role targets and in the earlier matrix format's Bloom column.
   visit(tree, 'table', (table) => {
-    const column = table.children[0]?.children.findIndex((cell) => toString(cell) === 'Bloom') ?? -1;
-    if (column < 0) return;
-    for (const row of table.children.slice(1)) {
-      const cell = row.children[column];
-      if (!cell) continue;
-      const term = cognitiveTermsByLabel.get(toString(cell));
-      if (term) findAndReplace(cell, [term.keyword, (text: string) => glossaryLink(term, text)], { ignore });
+    const [header, ...rows] = table.children;
+    const hasRoleTargets = toString(header.children[0]) === 'Objective focus';
+    for (const [column, heading] of header.children.entries()) {
+      let isTarget = toString(heading) === 'Bloom';
+      if (hasRoleTargets && column > 0) {
+        visit(heading, 'link', (link) => {
+          if (/#role-[a-z0-9-]+$/.test(link.url)) isTarget = true;
+        });
+      }
+      if (!isTarget) continue;
+      for (const row of rows) {
+        const cell = row.children[column];
+        if (cell) linkCognitiveTarget(cell);
+      }
     }
   });
   findAndReplace(tree, replacements, { ignore });
