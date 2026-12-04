@@ -9,6 +9,9 @@
   --site-primary: #007b6d;
   --site-accent: #7a347f;
   --site-brand: #00a896;
+  --matrix-band: #e4efea;
+  --matrix-band-heading: #d5e8e1;
+  --matrix-link: #00675b;
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--site-ink);
   background: var(--site-surface);
@@ -24,6 +27,9 @@
     --site-border: #2c4740;
     --site-primary: #65d8be;
     --site-accent: #c18bcb;
+    --matrix-band: #17382f;
+    --matrix-band-heading: #214a3d;
+    --matrix-link: var(--site-primary);
   }
 }
 
@@ -73,12 +79,6 @@ h3 { font-size: 1.2rem; }
 p, li { max-width: 76ch; }
 p { margin: .7rem 0 1rem; }
 .page-heading p { color: var(--site-muted); margin-bottom: 0; }
-.navigation-note {
-  max-width: 80ch;
-  margin-block: 1.5rem;
-  border-left: 3px solid var(--site-brand);
-  padding-left: 1rem;
-}
 .page-section { margin-top: 2rem; padding-top: 1.55rem; border-top: 1px solid var(--site-border); }
 .page-section > h2 { margin-bottom: 1rem; }
 .definition { margin-top: 1.35rem; }
@@ -88,14 +88,15 @@ p { margin: .7rem 0 1rem; }
 .prose li { margin-block: .3rem; }
 .prose li::marker { color: var(--site-primary); }
 .prose code { overflow-wrap: anywhere; }
-.concept-index .matrix-shortcut {
-  border-inline-start: 1px solid var(--site-border);
-  padding-inline-start: .35rem;
-  font-size: .875rem;
-  color: var(--site-muted);
-  text-decoration-style: dotted;
+.role-directory { margin-block: 1.5rem; }
+.role-directory summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--site-primary);
+  font-weight: 600;
 }
-
+.role-directory summary:hover { text-decoration: underline; }
+.role-directory[open] summary { margin-bottom: .75rem; }
 .roles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
@@ -115,36 +116,54 @@ th, td {
 }
 thead th { background: var(--site-soft); font-weight: 650; }
 tbody th { font-weight: 550; }
-.concept-index table { max-width: 86ch; margin-block: 1rem; }
 .table-scroll {
   max-width: 100%;
   margin-block: 1.25rem;
   overflow: auto;
 }
-.table-scroll thead th { vertical-align: bottom; }
+.table-scroll thead { --matrix-band: var(--matrix-band-heading); }
+.table-scroll thead th {
+  border-bottom-width: 2px;
+  vertical-align: bottom;
+}
+/* WU is the second column in the overview and the third in an objective matrix. */
+.importance-table tr > :nth-child(even),
+.objective-table tr > :nth-child(2n + 3) { background-color: var(--matrix-band); }
 .table-scroll :is(th, td):not(:first-child) { text-align: center; }
+.table-scroll a { color: var(--matrix-link); }
+.table-scroll a:hover { color: var(--site-ink); }
 .objective-table table { min-width: 72rem; }
 .objective-table :is(th, td):first-child { min-width: 16rem; }
 .objective-table td:nth-child(n + 3) { font-size: .875rem; }
 .importance-table { font-variant-numeric: tabular-nums; }
-.importance-table table { min-width: 48rem; }
-.importance-table :is(th, td):first-child { min-width: 13rem; }
-.importance-table td a { display: block; }
-.importance-table tbody tr:hover { background: var(--site-soft); }
+.importance-table table { min-width: 45rem; table-layout: fixed; }
+.importance-table :is(th, td) { padding: .38rem .5rem; }
+.importance-table tr > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  width: clamp(8rem, 34vw, 15rem);
+  z-index: 1;
+  background-color: var(--site-surface);
+  box-shadow: inset -1px 0 var(--site-border);
+}
+.importance-table thead th:first-child { background-color: var(--site-soft); }
+.importance-table td a { display: block; color: var(--site-ink); text-decoration: none; }
+.importance-table td.pending a { color: var(--site-muted); }
+.importance-table td a:is(:hover, :focus-visible) { color: var(--matrix-link); text-decoration: underline; }
 
 @media (min-width: 42rem) {
-  .importance-table :is(td, th):first-child {
+  .objective-table tr > :first-child {
     position: sticky;
-    left: 0;
+    inset-inline-start: 0;
+    z-index: 1;
     background: var(--site-surface);
     box-shadow: inset -1px 0 var(--site-border);
   }
-  .importance-table thead th:first-child { background: var(--site-soft); }
+  .objective-table thead th:first-child { background: var(--site-soft); }
 }
 
 @media (max-width: 42rem) {
   .container { width: calc(100% - 2rem); }
   .header-inner { align-items: flex-start; flex-direction: column; }
   .header-inner nav { gap: .2rem 1rem; font-size: .9375rem; }
-  .concept-index :is(th, td) { padding: .5rem .3rem; overflow-wrap: anywhere; }
 }
