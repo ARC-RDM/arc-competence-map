@@ -14,7 +14,7 @@ export function medianCognitiveDemand(terms: readonly CognitiveTerm[]): string |
   return lower === upper ? `${lower}/${scaleSize}` : `${lower}/${scaleSize}–${upper}/${scaleSize}`;
 }
 
-export function cognitiveDemandByRole(table: Table, file: string): Record<string, string | null> {
+export function prepareCompetenceMatrix(table: Table, file: string) {
   const [header, ...rows] = table.children;
   const bloomColumn = header.children.findIndex((cell) => toString(cell) === 'Bloom');
   if (bloomColumn < 0) throw new Error(`Missing Bloom column in ${file}`);
@@ -38,5 +38,13 @@ export function cognitiveDemandByRole(table: Table, file: string): Record<string
     const assigned = objectives.filter(({ row }) => toString(row.children[column]) === 'x');
     demand[roleId] = medianCognitiveDemand(assigned.map(({ term }) => term));
   }
-  return demand;
+  const sortedRows = objectives.sort((a, b) => a.term.rank - b.term.rank).map(({ row }) => row);
+  return {
+    table: { ...table, children: [header, ...sortedRows] },
+    cognitiveDemandByRole: demand,
+  };
+}
+
+export function cognitiveDemandByRole(table: Table, file: string): Record<string, string | null> {
+  return prepareCompetenceMatrix(table, file).cognitiveDemandByRole;
 }

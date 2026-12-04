@@ -9,7 +9,7 @@ import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 import { parse as parseYaml } from 'yaml';
-import { cognitiveDemandByRole } from './cognitive-demand';
+import { prepareCompetenceMatrix } from './cognitive-demand';
 import { remarkGlossary } from './terms';
 
 const conceptIndex = '/src/concepts/overview.md';
@@ -111,11 +111,11 @@ export const concepts = Array.from(definitions, ([id, doc]) => {
   const matrix = matrices.get(id);
   if (!matrix) throw new Error(`Missing competence matrix for ${id}`);
   const title = heading(doc);
-  const table = firstTable(matrix);
+  const { table, cognitiveDemandByRole } = prepareCompetenceMatrix(firstTable(matrix), matrix.file);
   return {
     id,
     title: toString(title),
-    cognitiveDemandByRole: cognitiveDemandByRole(table, matrix.file),
+    cognitiveDemandByRole,
     html: render(doc.file, doc.tree.children.filter((node) => node !== title)),
     matrixHtml: render(matrix.file, [table]),
     hasObjectives: table.children.length > 1,
