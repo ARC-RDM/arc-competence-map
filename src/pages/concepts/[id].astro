@@ -1,0 +1,32 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { concepts } from '../../lib/catalog';
+
+export function getStaticPaths() {
+  return concepts.map((concept) => ({ params: { id: concept.id }, props: { concept } }));
+}
+
+const { concept } = Astro.props;
+---
+
+<Layout title={concept.title}>
+  <article>
+    <header class="page-heading">
+      <h1>{concept.title}</h1>
+    </header>
+    <div class="prose definition" set:html={concept.html} />
+    <section class="page-section" aria-labelledby="competence-matrix">
+      <h2 id="competence-matrix">Competence matrix</h2>
+      {concept.hasObjectives ? (
+        <>
+          <p>
+            <strong>x</strong> marks an applicable objective. A blank cell means the objective
+            does not apply. “Not assessed in this draft” marks an open decision.
+            Select an audience code for its description.
+          </p>
+          <div class="table-scroll objective-table" role="region" aria-labelledby="competence-matrix" tabindex="0" set:html={concept.matrixHtml} />
+        </>
+      ) : <p class="empty-state">No objectives drafted.</p>}
+    </section>
+  </article>
+</Layout>

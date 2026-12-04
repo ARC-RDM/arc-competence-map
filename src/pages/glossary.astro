@@ -1,0 +1,15 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { terms } from '../lib/terms';
+---
+
+<Layout title="Glossary">
+  <h1>Glossary</h1>
+  {terms.map((term) => (
+    <section class="prose" aria-labelledby={term.id}>
+      <h2 id={term.id}>{term.title}</h2>
+      <p>{term.definition}</p>
+      <p><a href={term.url}>{term.source}</a></p>
+    </section>
+  ))}
+</Layout>

@@ -1,0 +1,47 @@
+---
+import '../styles/catalog.css';
+import GlossaryTooltip from '../components/GlossaryTooltip.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const navigation = [
+  { label: 'Concepts', href: '/#concepts' },
+  { label: 'User types', href: '/#user-types' },
+  { label: 'Importance estimates', href: '/importance/' },
+  { label: 'Glossary', href: '/glossary/' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    {description && <meta name="description" content={description} />}
+    <title>{title} · ARC RDM</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="site-name" href="/" aria-label="ARC RDM catalog home">ARC RDM</a>
+        <nav aria-label="Catalog">
+          {navigation.map(({ label, href }) => (
+            <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" class="container" tabindex="-1">
+      <slot />
+    </main>
+    <GlossaryTooltip />
+  </body>
+</html>

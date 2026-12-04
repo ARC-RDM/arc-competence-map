@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { homeConceptsHtml, rolesHtml } from '../lib/catalog';
+
+const title = 'ARC concepts and competence matrices';
+const purpose = 'Working overview for reviewing concept definitions, user types, and draft competence matrices.';
+---
+
+<Layout title={title} description={purpose}>
+  <header class="page-heading">
+    <h1>{title}</h1>
+    <p>{purpose}</p>
+  </header>
+  <p class="navigation-note">
+    Select a concept name for its definition and sources, or <strong>Matrix</strong> for its
+    objectives by audience. <a href="#user-types">User types</a> explains the audience codes.
+    <a href="/importance/">Importance estimates</a> shows the proposed scores for review.
+  </p>
+  <section class="page-section" aria-labelledby="concepts">
+    <h2 id="concepts">Concepts</h2>
+    <div class="prose concept-index" set:html={homeConceptsHtml} />
+  </section>
+  <section class="page-section" aria-labelledby="user-types">
+    <h2 id="user-types">User types</h2>
+    <div class="roles" set:html={rolesHtml} />
+  </section>
+</Layout>
