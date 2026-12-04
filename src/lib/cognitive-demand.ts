@@ -3,15 +3,20 @@ import { toString } from 'mdast-util-to-string';
 import { visit } from 'unist-util-visit';
 import { cognitiveTargetForCell, cognitiveTermsByLabel, type CognitiveTerm } from './terms';
 
-/** Return the middle rank(s) out of six, or null when no objectives apply. */
-export function medianCognitiveDemand(terms: readonly CognitiveTerm[]): string | null {
+function medianDemand(terms: readonly CognitiveTerm[]) {
   if (terms.length === 0) return null;
 
   const ranks = terms.map((term) => term.rank).sort((a, b) => a - b);
   const lower = ranks[Math.floor((ranks.length - 1) / 2)];
   const upper = ranks[Math.floor(ranks.length / 2)];
   const scaleSize = cognitiveTermsByLabel.size;
-  return lower === upper ? `${lower}/${scaleSize}` : `${lower}/${scaleSize}–${upper}/${scaleSize}`;
+  const label = lower === upper ? `${lower}/${scaleSize}` : `${lower}/${scaleSize}–${upper}/${scaleSize}`;
+  return { lower, upper, label };
+}
+
+/** Return the middle rank(s) out of six, or null when no objectives apply. */
+export function medianCognitiveDemand(terms: readonly CognitiveTerm[]): string | null {
+  return medianDemand(terms)?.label ?? null;
 }
 
 // Older matrices store one level per row and mark its applicable role cells with x.
@@ -42,6 +47,7 @@ export function prepareCompetenceMatrix(source: Table, file: string) {
   const [header, ...rows] = table.children;
   const objectives = rows.map((row) => ({ row, lowestRank: cognitiveTermsByLabel.size + 1 }));
   const demand: Record<string, string | null> = {};
+  const mediansByRole: Record<string, ReturnType<typeof medianDemand>> = {};
   const coverageByRole: Record<string, { assigned: number; open: number }> = {};
   for (const [column, cell] of header.children.entries()) {
     if (column === 0) continue;
@@ -54,7 +60,8 @@ export function prepareCompetenceMatrix(source: Table, file: string) {
     const targets: CognitiveTerm[] = [];
     let open = 0;
     for (const [index, objective] of objectives.entries()) {
-      const value = toString(objective.row.children[column]);
+      const targetCell = objective.row.children[column];
+      const value = toString(targetCell);
       if (!value) continue;
       if (value === 'not assessed in this draft') {
         open++;
@@ -62,16 +69,22 @@ export function prepareCompetenceMatrix(source: Table, file: string) {
       }
       const target = cognitiveTargetForCell(value);
       if (!target) throw new Error(`Invalid Bloom target "${value}" for ${roleId}, objective ${index + 1} in ${file}`);
+      targetCell.data ??= {};
+      targetCell.data.hProperties ??= {};
+      targetCell.data.hProperties['data-sort-low'] = target.rank;
       targets.push(target);
       objective.lowestRank = Math.min(objective.lowestRank, target.rank);
     }
-    demand[roleId] = medianCognitiveDemand(targets);
+    const median = medianDemand(targets);
+    mediansByRole[roleId] = median;
+    demand[roleId] = median?.label ?? null;
     coverageByRole[roleId] = { assigned: targets.length, open };
   }
   const sortedRows = objectives.sort((a, b) => a.lowestRank - b.lowestRank).map(({ row }) => row);
   return {
     table: { ...table, children: [header, ...sortedRows] },
     cognitiveDemandByRole: demand,
+    mediansByRole,
     coverageByRole,
   };
 }

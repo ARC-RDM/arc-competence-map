@@ -128,11 +128,12 @@ export const concepts = Array.from(definitions, ([id, doc]) => {
   const matrix = matrices.get(id);
   if (!matrix) throw new Error(`Missing competence matrix for ${id}`);
   const title = heading(doc);
-  const { table, cognitiveDemandByRole, coverageByRole } = prepareCompetenceMatrix(firstTable(matrix), matrix.file);
+  const { table, cognitiveDemandByRole, mediansByRole, coverageByRole } = prepareCompetenceMatrix(firstTable(matrix), matrix.file);
   return {
     id,
     title: toString(title),
     cognitiveDemandByRole,
+    mediansByRole,
     coverageByRole,
     html: render(doc.file, doc.tree.children.filter((node) => node !== title)),
     matrixHtml: render(matrix.file, [table]),
@@ -195,14 +196,23 @@ function renderOverview(metric: 'demand' | 'importance'): string {
       const matrixUrl = siteLink(link.url, importanceIndex);
       let value = toString(link);
       let description = value === '—' ? 'importance pending' : `importance ${value} out of 10`;
+      cell.data ??= {};
+      const properties = cell.data.hProperties ??= {};
       if (metric === 'demand') {
-        const demand = conceptByMatrixUrl.get(matrixUrl)?.cognitiveDemandByRole[role.id];
-        if (demand === undefined) throw new Error(`Missing cognitive demand entry for ${matrixUrl}, ${role.id}`);
-        value = demand ?? '—';
-        description = demand === null ? 'no assigned objectives' : `median cognitive demand ${demand}`;
+        const median = conceptByMatrixUrl.get(matrixUrl)?.mediansByRole[role.id];
+        if (median === undefined) throw new Error(`Missing cognitive demand entry for ${matrixUrl}, ${role.id}`);
+        value = median?.label ?? '—';
+        description = median === null ? 'no assigned objectives' : `median cognitive demand ${value}`;
+        if (median) {
+          properties['data-sort-low'] = median.lower;
+          if (median.upper !== median.lower) properties['data-sort-high'] = median.upper;
+        }
         link.children = [{ type: 'text', value }];
+      } else {
+        const importance = Number(value);
+        if (value.trim() && importance >= 0 && importance <= 10) properties['data-sort-low'] = importance;
       }
-      if (value === '—') cell.data = { hProperties: { className: ['pending'] } };
+      if (value === '—') properties.className = ['pending'];
       // Every score stays clickable. Tab visits each distinct matrix once per row.
       link.data = { hProperties: {
         ariaLabel: `${title} matrix, ${role.name}, ${description}`,
