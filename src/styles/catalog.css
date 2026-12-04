@@ -148,10 +148,10 @@ tbody th { font-weight: 550; }
     position: sticky;
     inset-inline-start: 0;
     z-index: 1;
-    background: var(--site-surface);
+    background-color: var(--site-surface);
     box-shadow: inset -1px 0 var(--site-border);
   }
-  .objective-table thead th:first-child { z-index: 3; background: var(--site-soft); }
+  .objective-table thead th:first-child { z-index: 3; background-color: var(--site-soft); }
 }
 
 @media (max-width: 42rem) {

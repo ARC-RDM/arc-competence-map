@@ -20,9 +20,20 @@ const { html, ...attributes } = Astro.props;
     }
 
     function mark(cell: HTMLTableCellElement, on: boolean) {
+      const row = cell.closest('tr')!;
+      const rowHeader = row.querySelector<HTMLTableCellElement>('th[scope="row"]');
       cell.toggleAttribute('data-active-cell', on);
-      cell.parentElement?.querySelector('th[scope="row"]')?.toggleAttribute('data-coordinate', on);
+      rowHeader?.toggleAttribute('data-coordinate', on);
       table.tHead?.rows[0]?.cells[cell.cellIndex]?.toggleAttribute('data-coordinate', on);
+
+      if (rowHeader) {
+        for (let col = rowHeader.cellIndex; col < cell.cellIndex; col++) {
+          row.cells[col].toggleAttribute('data-coordinate-path', on);
+        }
+      }
+      for (let r = 0; r <= row.rowIndex; r++) {
+        table.rows[r].cells[cell.cellIndex]?.toggleAttribute('data-coordinate-path', on);
+      }
     }
 
     function select(cell: HTMLTableCellElement | null) {
@@ -45,6 +56,11 @@ const { html, ...attributes } = Astro.props;
 </script>
 
 <style is:global>
+  [data-matrix-highlight] [data-coordinate-path] {
+    --path-tint: color-mix(in srgb, var(--site-accent) 11%, transparent);
+    background-image: linear-gradient(var(--path-tint), var(--path-tint));
+  }
+
   [data-matrix-highlight] [data-active-cell],
   [data-matrix-highlight] table:not([data-highlight-ready]) :is(th, td):is(:hover, :focus-within) {
     outline: 2px solid var(--site-accent);
@@ -59,6 +75,6 @@ const { html, ...attributes } = Astro.props;
     border-bottom-color: var(--site-accent);
   }
   [data-matrix-highlight] th[data-coordinate][scope="row"] {
-    background-image: linear-gradient(to right, var(--site-accent) 3px, transparent 3px);
+    background-image: linear-gradient(to right, var(--site-accent) 3px, var(--path-tint) 3px);
   }
 </style>
