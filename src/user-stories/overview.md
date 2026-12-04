@@ -38,6 +38,8 @@ A researcher who reuses data, metadata, or workflows from existing ARCs, for exa
 
 ## Data curator (DC)
 
+Reviews data and metadata intended for a collection or publication, checks them against the receiving repository’s requirements, and works with contributors to resolve gaps before release.
+
 ## Agentic system (AS)
 
 An autonomous or semi-autonomous system capable of performing tasks related to research data management, such as data collection, processing, and analysis, with minimal human intervention.
