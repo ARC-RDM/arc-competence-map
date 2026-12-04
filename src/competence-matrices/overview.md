@@ -7,6 +7,8 @@ Each [concept](../concepts/overview.md) has a separate matrix. A new matrix star
 
 ## Importance overview
 
+The site opens with median cognitive demand, calculated from the Bloom ranks of objectives marked `x` for each audience. Choose **Importance** to see the estimates maintained below.
+
 Select a concept for its definition or an audience cell for its matrix. Importance is scored from 0 to 10 independently of Bloom or objective applicability. A dash (—) means the score is pending.
 
 | Concept | [WU](../user-stories/overview.md#role-wu) | [FM](../user-stories/overview.md#role-fm) | [PI](../user-stories/overview.md#role-pi) | [IDM](../user-stories/overview.md#role-idm) | [IP](../user-stories/overview.md#role-ip) | [DS](../user-stories/overview.md#role-ds) | [DEV](../user-stories/overview.md#role-dev) | [AR](../user-stories/overview.md#role-ar) | [DC](../user-stories/overview.md#role-dc) | [AS](../user-stories/overview.md#role-as) |
