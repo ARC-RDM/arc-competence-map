@@ -90,22 +90,10 @@ function render(file: string, children: RootContent[]): string {
     link.url = siteLink(link.url, file);
   });
   visit(tree, 'table', (table) => {
-    const [headers] = table.children;
     table.children.forEach((row, i) => {
-      const matrixLinks = new Set<string>();
       row.children.forEach((cell, j) => {
         if (i === 0 || j === 0) {
           cell.data = { hName: 'th', hProperties: { scope: i === 0 ? 'col' : 'row' } };
-        } else if (file === importanceIndex) {
-          const value = toString(cell);
-          if (value === '—') cell.data = { hProperties: { className: ['pending'] } };
-          const estimate = value === '—' ? 'importance pending' : `importance ${value}`;
-          const label = `${toString(row.children[0])} matrix, ${toString(headers.children[j])}, ${estimate}`;
-          visit(cell, 'link', (link) => {
-            // Every score stays clickable. Tab visits each distinct matrix once per row.
-            link.data = { hProperties: { ariaLabel: label, tabIndex: matrixLinks.has(link.url) ? -1 : undefined } };
-            matrixLinks.add(link.url);
-          });
         }
       });
     });
@@ -160,4 +148,50 @@ function roleSections(): string {
 }
 
 export const rolesHtml = roleSections();
-export const importanceHtml = render(importanceIndex, [firstTable(document(importanceIndex))]);
+
+const demandByMatrixUrl = new Map(concepts.map((concept) => [
+  routes.get(matrices.get(concept.id)!.file)!,
+  concept.cognitiveDemandByRole,
+]));
+
+function renderOverview(metric: 'demand' | 'importance'): string {
+  const table = firstTable(document(importanceIndex));
+  const [header, ...rows] = table.children;
+  const roles = header.children.slice(1).map((cell) => {
+    const link = cell.children.find((node) => node.type === 'link');
+    const id = link?.url.match(/#(role-[a-z0-9-]+)$/)?.[1];
+    if (!id) throw new Error(`Missing linked role ID in overview header "${toString(cell)}"`);
+    return { id, label: toString(cell) };
+  });
+
+  for (const row of rows) {
+    const matrixLinks = new Set<string>();
+    const title = toString(row.children[0]);
+    roles.forEach((role, index) => {
+      const cell = row.children[index + 1];
+      const link = cell?.children.find((node) => node.type === 'link');
+      if (!link) throw new Error(`Missing overview matrix link for ${title}, ${role.id}`);
+      const matrixUrl = siteLink(link.url, importanceIndex);
+      let value = toString(link);
+      let description = value === '—' ? 'importance pending' : `importance ${value} out of 10`;
+      if (metric === 'demand') {
+        const demand = demandByMatrixUrl.get(matrixUrl)?.[role.id];
+        if (demand === undefined) throw new Error(`Missing cognitive demand entry for ${matrixUrl}, ${role.id}`);
+        value = demand ?? '—';
+        description = demand === null ? 'no assigned objectives' : `median cognitive demand ${demand}`;
+        link.children = [{ type: 'text', value }];
+      }
+      if (value === '—') cell.data = { hProperties: { className: ['pending'] } };
+      // Every score stays clickable. Tab visits each distinct matrix once per row.
+      link.data = { hProperties: {
+        ariaLabel: `${title} matrix, ${role.label}, ${description}`,
+        tabIndex: matrixLinks.has(matrixUrl) ? -1 : undefined,
+      } };
+      matrixLinks.add(matrixUrl);
+    });
+  }
+  return render(importanceIndex, [table]);
+}
+
+export const demandHtml = renderOverview('demand');
+export const importanceHtml = renderOverview('importance');
