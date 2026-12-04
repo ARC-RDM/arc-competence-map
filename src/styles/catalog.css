@@ -1,37 +1,25 @@
 /* The arc-rdm.org documentation palette and system type stack. */
 :root {
   color-scheme: light dark;
-  --site-ink: #18352f;
-  --site-muted: #586b65;
-  --site-surface: #fff;
-  --site-soft: #f3f7f6;
-  --site-border: #b2c4be;
-  --site-primary: #007b6d;
-  --site-accent: #7a347f;
+  --site-ink: light-dark(#18352f, #e7efec);
+  --site-muted: light-dark(#586b65, #a6bcb3);
+  --site-surface: light-dark(#fff, #0c1c18);
+  --site-soft: light-dark(#f3f7f6, #172f29);
+  --site-border: light-dark(#b2c4be, #2c4740);
+  --site-primary: light-dark(#007b6d, #65d8be);
+  --site-accent: light-dark(#7a347f, #c18bcb);
   --site-brand: #00a896;
-  --matrix-band: #e4efea;
-  --matrix-band-heading: #d5e8e1;
-  --matrix-link: #00675b;
+  --matrix-band: color-mix(in srgb, var(--site-ink) 3.5%, var(--site-surface));
+  --matrix-band-heading: color-mix(in srgb, var(--site-ink) 3.5%, var(--site-soft));
+  --matrix-link: light-dark(#00675b, #65d8be);
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--site-ink);
   background: var(--site-surface);
   scroll-padding-top: 1.5rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --site-ink: #e7efec;
-    --site-muted: #a6bcb3;
-    --site-surface: #0c1c18;
-    --site-soft: #172f29;
-    --site-border: #2c4740;
-    --site-primary: #65d8be;
-    --site-accent: #c18bcb;
-    --matrix-band: #17382f;
-    --matrix-band-heading: #214a3d;
-    --matrix-link: var(--site-primary);
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 body { margin: 0; line-height: 1.65; }

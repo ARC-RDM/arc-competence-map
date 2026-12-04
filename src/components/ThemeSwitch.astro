@@ -1,0 +1,63 @@
+<label class="theme-switch">
+  Theme
+  <select id="theme-choice">
+    <option value="system">System</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+  </select>
+</label>
+
+<script>
+  const choice = document.querySelector<HTMLSelectElement>('#theme-choice')!;
+  const root = document.documentElement;
+  choice.value = root.dataset.theme ?? 'system';
+
+  function applyTheme(theme: string | null) {
+    if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+    else delete root.dataset.theme;
+    choice.value = root.dataset.theme ?? 'system';
+  }
+
+  choice.addEventListener('change', () => {
+    applyTheme(choice.value);
+    try {
+      if (choice.value === 'system') localStorage.removeItem('theme');
+      else localStorage.setItem('theme', choice.value);
+    } catch { /* The choice still applies on this page. */ }
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'theme' || event.key === null) applyTheme(event.newValue);
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      try { applyTheme(localStorage.getItem('theme')); } catch { /* Keep the current choice. */ }
+    }
+  });
+</script>
+
+<style>
+  .theme-switch { position: relative; display: inline-flex; align-items: center; gap: .45rem; color: var(--site-muted); font-weight: 550; }
+  .theme-switch::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: .65rem;
+    width: .4rem;
+    height: .4rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-.1rem) rotate(45deg);
+    pointer-events: none;
+  }
+  select {
+    appearance: none;
+    border: 1px solid var(--site-border);
+    border-radius: .35rem;
+    padding: .3rem 1.65rem .3rem .5rem;
+    color: var(--site-ink);
+    background-color: var(--site-surface);
+    font: inherit;
+    cursor: pointer;
+  }
+</style>
