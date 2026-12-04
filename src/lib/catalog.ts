@@ -7,7 +7,7 @@ import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
-import { SKIP, visit } from 'unist-util-visit';
+import { visit } from 'unist-util-visit';
 import { parse as parseYaml } from 'yaml';
 import { remarkGlossary } from './terms';
 
@@ -40,13 +40,12 @@ type Document = ReturnType<typeof document>;
 const routes = new Map([
   [conceptIndex, '/#concepts'],
   [roleIndex, '/#user-types'],
-  [importanceIndex, '/importance/'],
-  ['/src/matrix.md', '/importance/'],
+  [importanceIndex, '/#concepts'],
+  ['/src/matrix.md', '/#concepts'],
 ]);
 
 const definitions = new Map<string, Document>();
 const matrices = new Map<string, Document>();
-const conceptTitles = new Map<string, string>();
 
 function heading(doc: Document): Heading {
   const title = doc.tree.children.find((node): node is Heading => node.type === 'heading' && node.depth === 1);
@@ -66,7 +65,6 @@ for (const file of Object.keys(sources)) {
   collection.set(id, doc);
   const route = `/concepts/${id}/`;
   routes.set(file, matrix ? route + '#competence-matrix' : route);
-  if (!matrix) conceptTitles.set(route, toString(heading(doc)));
 }
 
 function siteLink(href: string, file: string): string {
@@ -87,30 +85,26 @@ function render(file: string, children: RootContent[]): string {
     node.data.hProperties ??= {};
     node.data.hProperties.id ??= slugs.slug(toString(node));
   });
-  visit(tree, 'link', (link, index, parent) => {
+  visit(tree, 'link', (link) => {
     link.url = siteLink(link.url, file);
-    const title = conceptTitles.get(link.url);
-    if (file === conceptIndex && title && parent && index !== undefined) {
-      parent.children.splice(index + 1, 0,
-        { type: 'text', value: ' ' },
-        { type: 'link', url: link.url + '#competence-matrix',
-          data: { hProperties: { className: ['matrix-shortcut'], ariaLabel: `Competence matrix for ${title}` } },
-          children: [{ type: 'text', value: 'Matrix' }] },
-      );
-      return [SKIP, index + 3];
-    }
   });
   visit(tree, 'table', (table) => {
     const [headers] = table.children;
     table.children.forEach((row, i) => {
+      const matrixLinks = new Set<string>();
       row.children.forEach((cell, j) => {
         if (i === 0 || j === 0) {
           cell.data = { hName: 'th', hProperties: { scope: i === 0 ? 'col' : 'row' } };
         } else if (file === importanceIndex) {
           const value = toString(cell);
+          if (value === '—') cell.data = { hProperties: { className: ['pending'] } };
           const estimate = value === '—' ? 'importance pending' : `importance ${value}`;
           const label = `${toString(row.children[0])} matrix, ${toString(headers.children[j])}, ${estimate}`;
-          visit(cell, 'link', (link) => { link.data = { hProperties: { ariaLabel: label } }; });
+          visit(cell, 'link', (link) => {
+            // Every score stays clickable. Tab visits each distinct matrix once per row.
+            link.data = { hProperties: { ariaLabel: label, tabIndex: matrixLinks.has(link.url) ? -1 : undefined } };
+            matrixLinks.add(link.url);
+          });
         }
       });
     });
@@ -137,20 +131,6 @@ export const concepts = Array.from(definitions, ([id, doc]) => {
     hasObjectives: table.children.length > 1,
   };
 });
-
-const overview = document(conceptIndex);
-const groups = overview.tree.children.filter((node) => {
-  if (node.type === 'heading') return node.depth > 1;
-  if (node.type === 'paragraph' && node.children.length === 1) {
-    const child = node.children[0];
-    if (child.type === 'link' && siteLink(child.url, conceptIndex) === '/importance/') return false;
-  }
-  return true;
-});
-for (const node of groups) {
-  if (node.type === 'heading' && node.depth < 6) node.depth++;
-}
-export const homeConceptsHtml = render(conceptIndex, groups);
 
 // Each explicit Markdown anchor belongs to the role heading that follows it.
 // Assign it to the HTML heading so the same link works on GitHub and on the site.

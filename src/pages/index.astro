@@ -1,27 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { homeConceptsHtml, rolesHtml } from '../lib/catalog';
+import { importanceHtml, rolesHtml } from '../lib/catalog';
 
-const title = 'ARC concepts and competence matrices';
-const purpose = 'Working overview for reviewing concept definitions, user types, and draft competence matrices.';
+const title = 'ARC concept overview';
 ---
 
-<Layout title={title} description={purpose}>
-  <header class="page-heading">
-    <h1>{title}</h1>
-    <p>{purpose}</p>
+<Layout title={title} description="Draft importance estimates for ARC concepts by user type.">
+  <header class="page-heading" id="concepts">
+    <h1 id="importance-heading">{title}</h1>
+    <p>Draft importance by user type, scored from 0 to 10. A dash (—) means pending.</p>
+    <p id="matrix-navigation">Select a concept for its definition, a cell for its competence matrix, or a column heading for the user type.</p>
   </header>
-  <p class="navigation-note">
-    Select a concept name for its definition and sources, or <strong>Matrix</strong> for its
-    objectives by audience. <a href="#user-types">User types</a> explains the audience codes.
-    <a href="/importance/">Importance estimates</a> shows the proposed scores for review.
-  </p>
-  <section class="page-section" aria-labelledby="concepts">
-    <h2 id="concepts">Concepts</h2>
-    <div class="prose concept-index" set:html={homeConceptsHtml} />
-  </section>
-  <section class="page-section" aria-labelledby="user-types">
-    <h2 id="user-types">User types</h2>
-    <div class="roles" set:html={rolesHtml} />
-  </section>
+  <div class="table-scroll importance-table" role="region" aria-labelledby="importance-heading"
+    aria-describedby="matrix-navigation" tabindex="0" set:html={importanceHtml} />
+  <details class="role-directory">
+    <summary>User types</summary>
+    <div id="user-types" class="roles" set:html={rolesHtml} />
+  </details>
 </Layout>
