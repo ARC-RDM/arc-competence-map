@@ -8,10 +8,10 @@ import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
-import { parse as parseYaml } from 'yaml';
-import { prepareCompetenceMatrix } from './cognitive-demand';
+import { prepareCompetenceMatrix, roleIdFromHeader } from './cognitive-demand';
+import { readFrontmatter } from './frontmatter';
 import { tableFromMatrixRows } from './matrix-frontmatter';
-import { remarkGlossary } from './terms';
+import { cognitiveTermsById, remarkGlossary } from './terms';
 
 const conceptIndex = '/src/concepts/overview.md';
 const roleIndex = '/src/user-stories/overview.md';
@@ -30,11 +30,8 @@ const sources = import.meta.glob<string>(
 );
 
 function document(file: string) {
-  const source = sources[file];
-  const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source);
-  const meta = header ? parseYaml(header[1]) : {};
-  const tree = markdown.parse(source.slice(header?.[0].length ?? 0));
-  return { file, meta, tree };
+  const { meta, body } = readFrontmatter(sources[file], file);
+  return { file, meta, tree: markdown.parse(body) };
 }
 
 type Document = ReturnType<typeof document>;
@@ -116,6 +113,13 @@ function firstTable(doc: Document): Table {
   return table;
 }
 
+function legacyMatrixTable(doc: Document): Table {
+  for (const node of doc.tree.children) {
+    if (node.type === 'table' && node.children[0].children.slice(1).some(roleIdFromHeader)) return node;
+  }
+  throw new Error(`Missing matrix rows in the YAML frontmatter of ${doc.file}`);
+}
+
 const userTypes = readUserTypes();
 
 export interface MatrixRole {
@@ -131,7 +135,9 @@ export const concepts = Array.from(definitions, ([id, doc]) => {
   if (!matrix) throw new Error(`Missing competence matrix for ${id}`);
   const title = heading(doc);
   const hasRows = Object.hasOwn(matrix.meta, 'rows');
-  const source = hasRows ? tableFromMatrixRows(matrix.meta.rows, matrixRoles, matrix.file) : firstTable(matrix);
+  const source = hasRows
+    ? tableFromMatrixRows(matrix.meta.rows, matrixRoles, matrix.file, cognitiveTermsById)
+    : legacyMatrixTable(matrix);
   const { table, cognitiveDemandByRole, mediansByRole, coverageByRole } = prepareCompetenceMatrix(source, matrix.file);
   return {
     id,

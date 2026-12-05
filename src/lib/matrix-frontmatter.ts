@@ -1,7 +1,7 @@
 import { z } from 'astro/zod';
 import type { Table, TableCell, TableRow } from 'mdast';
 import type { MatrixRole } from './catalog';
-import { cognitiveTermsByLabel } from './terms';
+import type { CognitiveTerm } from './terms';
 
 const nonemptyText = z.string().trim().min(1);
 const matrixRows = z.array(z.strictObject({
@@ -13,7 +13,7 @@ const requiredEntry = z.strictObject({
   detail: nonemptyText.optional(),
 });
 const unassessedEntry = z.strictObject({ status: z.literal('unassessed') });
-const labelsById = new Map(Array.from(cognitiveTermsByLabel.values(), (term) => [term.id, term.keyword]));
+type TermsById = ReadonlyMap<string, Pick<CognitiveTerm, 'keyword'>>;
 
 function read<T>(schema: z.ZodType<T>, value: unknown, location: string): T {
   const result = schema.safeParse(value);
@@ -21,16 +21,16 @@ function read<T>(schema: z.ZodType<T>, value: unknown, location: string): T {
   return result.data;
 }
 
-function entryText(value: unknown, location: string): string {
+function entryText(value: unknown, location: string, termsById: TermsById): string {
   if (value !== null && typeof value === 'object' && 'status' in value) {
     read(unassessedEntry, value, location);
     return 'not assessed in this draft';
   }
   const { targets, detail } = read(requiredEntry, value, location);
   const labels = targets.map((id) => {
-    const label = labelsById.get(id);
-    if (!label) throw new Error(`Unknown Bloom target "${id}" in ${location}`);
-    return label;
+    const term = termsById.get(id);
+    if (!term) throw new Error(`Unknown Bloom target "${id}" in ${location}`);
+    return term.keyword;
   });
   return labels.join(' + ') + (detail ? ` — ${detail}` : '');
 }
@@ -39,7 +39,7 @@ function textCell(value: string): TableCell {
   return { type: 'tableCell', children: value ? [{ type: 'text', value }] : [] };
 }
 
-export function tableFromMatrixRows(rows: unknown, roles: readonly MatrixRole[], file: string): Table {
+export function tableFromMatrixRows(rows: unknown, roles: readonly MatrixRole[], file: string, termsById: TermsById): Table {
   const roleIds = new Map<string, string>();
   const header = [textCell('Objective focus')];
   for (const role of roles) {
@@ -61,7 +61,7 @@ export function tableFromMatrixRows(rows: unknown, roles: readonly MatrixRole[],
       const id = roleIds.get(key);
       if (!id) throw new Error(`Unknown role "${key}" in ${location}`);
       if (values.has(id)) throw new Error(`Duplicate entry for role "${key}" in ${location}`);
-      values.set(id, entryText(entry, `${location}, role ${key}`));
+      values.set(id, entryText(entry, `${location}, role ${key}`, termsById));
     }
     return {
       type: 'tableRow',

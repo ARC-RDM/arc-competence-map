@@ -1,6 +1,6 @@
 import type { Table, TableCell } from 'mdast';
 import { toString } from 'mdast-util-to-string';
-import { visit } from 'unist-util-visit';
+import { EXIT, visit } from 'unist-util-visit';
 import { cognitiveTargetsForCell, cognitiveTermsByLabel, type CognitiveTerm } from './terms';
 
 function highestRequiredRank(targets: readonly CognitiveTerm[]) {
@@ -49,6 +49,15 @@ function roleTargetTable(table: Table, file: string): Table {
   };
 }
 
+export function roleIdFromHeader(cell: TableCell): string | undefined {
+  let id: string | undefined;
+  visit(cell, 'link', (link) => {
+    id = link.url.match(/#(role-[a-z0-9-]+)$/)?.[1];
+    if (id) return EXIT;
+  });
+  return id;
+}
+
 export function prepareCompetenceMatrix(source: Table, file: string) {
   const table = roleTargetTable(source, file);
   const [header, ...rows] = table.children;
@@ -58,10 +67,7 @@ export function prepareCompetenceMatrix(source: Table, file: string) {
   const coverageByRole: Record<string, { assigned: number; open: number }> = {};
   for (const [column, cell] of header.children.entries()) {
     if (column === 0) continue;
-    let roleId: string | undefined;
-    visit(cell, 'link', (link) => {
-      roleId = link.url.match(/#(role-[a-z0-9-]+)$/)?.[1];
-    });
+    const roleId = roleIdFromHeader(cell);
     if (!roleId || roleId in demand) throw new Error(`Invalid or duplicate role header "${toString(cell)}" in ${file}`);
 
     const assignedRanks: number[] = [];

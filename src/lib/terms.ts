@@ -31,7 +31,18 @@ type Term = CognitiveTerm | (GlossaryEntry & { scope?: undefined });
 
 export const terms: Term[] = parse(source);
 
+const glossaryIds = new Set<string>();
+for (const term of terms) {
+  const id = term?.id;
+  if (typeof id !== 'string' || !id.trim()) throw new Error('Missing glossary ID in terms.yml.');
+  if (glossaryIds.has(id)) throw new Error(`Duplicate glossary ID "${id}" in terms.yml.`);
+  glossaryIds.add(id);
+}
+
 const cognitiveTerms = terms.filter((term) => term.scope === 'bloom-category').sort((a, b) => a.rank - b.rank);
+export const cognitiveTermsById: ReadonlyMap<string, CognitiveTerm> = new Map(
+  cognitiveTerms.map((term) => [term.id, term]),
+);
 export const cognitiveTermsByLabel: ReadonlyMap<string, CognitiveTerm> = new Map(
   cognitiveTerms.map((term) => [term.keyword, term]),
 );
