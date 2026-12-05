@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Astro. Text and link changes appear as you edit the Markdown. To check types and build the static site in `dist/`, run `npm run build`. Use `npm run preview` to inspect that build.
+Open the local URL printed by Astro. Text and link changes appear as you edit the Markdown. Run `npm test` to check matrix parsing and `npm run build` to check types and build the static site in `dist/`. Use `npm run preview` to inspect that build.
 
 ## Edit the catalog
 

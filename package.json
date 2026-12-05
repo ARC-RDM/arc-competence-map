@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
+    "test": "node --test",
     "build": "npm run check && astro build",
     "preview": "astro preview"
   },
