@@ -28,6 +28,7 @@ const { concept } = Astro.props;
             labelledBy="competence-matrix" describedBy="objective-guide" />
         </>
       ) : <p class="empty-state">No objectives drafted.</p>}
+      {concept.matrixNotesHtml && <div class="prose" set:html={concept.matrixNotesHtml} />}
     </section>
   </article>
 </Layout>

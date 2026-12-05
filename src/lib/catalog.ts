@@ -10,6 +10,7 @@ import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 import { parse as parseYaml } from 'yaml';
 import { prepareCompetenceMatrix } from './cognitive-demand';
+import { tableFromMatrixRows } from './matrix-frontmatter';
 import { remarkGlossary } from './terms';
 
 const conceptIndex = '/src/concepts/overview.md';
@@ -120,15 +121,18 @@ const userTypes = readUserTypes();
 export interface MatrixRole {
   id: string;
   name: string;
+  abbreviation?: string;
 }
 
-export const matrixRoles: MatrixRole[] = Array.from(userTypes, ([id, { name }]) => ({ id, name }));
+export const matrixRoles: MatrixRole[] = Array.from(userTypes, ([id, { name, abbreviation }]) => ({ id, name, abbreviation }));
 
 export const concepts = Array.from(definitions, ([id, doc]) => {
   const matrix = matrices.get(id);
   if (!matrix) throw new Error(`Missing competence matrix for ${id}`);
   const title = heading(doc);
-  const { table, cognitiveDemandByRole, mediansByRole, coverageByRole } = prepareCompetenceMatrix(firstTable(matrix), matrix.file);
+  const hasRows = Object.hasOwn(matrix.meta, 'rows');
+  const source = hasRows ? tableFromMatrixRows(matrix.meta.rows, matrixRoles, matrix.file) : firstTable(matrix);
+  const { table, cognitiveDemandByRole, mediansByRole, coverageByRole } = prepareCompetenceMatrix(source, matrix.file);
   return {
     id,
     title: toString(title),
@@ -137,6 +141,7 @@ export const concepts = Array.from(definitions, ([id, doc]) => {
     coverageByRole,
     html: render(doc.file, doc.tree.children.filter((node) => node !== title)),
     matrixHtml: render(matrix.file, [table]),
+    matrixNotesHtml: hasRows && matrix.tree.children.length ? render(matrix.file, matrix.tree.children) : '',
     hasObjectives: table.children.length > 1,
   };
 });
@@ -145,7 +150,7 @@ export const concepts = Array.from(definitions, ([id, doc]) => {
 // Assign it to the HTML heading so the same link works on GitHub and on the site.
 function readUserTypes() {
   const roles = document(roleIndex).tree.children;
-  const directory = new Map<string, { name: string; section: RootContent[] }>();
+  const directory = new Map<string, { name: string; abbreviation?: string; section: RootContent[] }>();
   let section: RootContent[] | undefined;
   for (let i = 0; i < roles.length; i++) {
     const node = roles[i];
@@ -155,9 +160,11 @@ function readUserTypes() {
       if (title?.type !== 'heading' || title.depth !== 2 || directory.has(anchor[1])) {
         throw new Error(`Invalid user type heading at ${anchor[1]}`);
       }
-      const name = toString(title).replace(/\s+\([^()]+\)$/, '');
+      const label = toString(title);
+      const abbreviation = /\s+\(([^()]+)\)$/.exec(label);
+      const name = abbreviation ? label.slice(0, abbreviation.index) : label;
       section = [{ ...title, depth: 3, data: { hProperties: { id: anchor[1] } } }];
-      directory.set(anchor[1], { name, section });
+      directory.set(anchor[1], { name, abbreviation: abbreviation?.[1], section });
     } else if (node.type === 'heading' && node.depth === 2) {
       throw new Error(`Missing stable user type anchor before ${toString(node)}`);
     } else {
