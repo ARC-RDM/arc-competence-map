@@ -11,6 +11,7 @@ import { visit } from 'unist-util-visit';
 import { prepareCompetenceMatrix, roleIdFromHeader } from './cognitive-demand';
 import { readFrontmatter } from './frontmatter';
 import { tableFromMatrixRows } from './matrix-frontmatter';
+import { sitePath } from './site-path';
 import { cognitiveTermsById, remarkGlossary } from './terms';
 
 const conceptIndex = '/src/concepts/overview.md';
@@ -21,6 +22,9 @@ const markdown = unified()
   .use(remarkParse)
   .use(remarkGfm)
   .use(remarkGlossary)
+  .use(() => (tree: Root) => {
+    visit(tree, 'link', (link) => { link.url = sitePath(link.url); });
+  })
   .use(remarkRehype)
   .use(rehypeStringify);
 

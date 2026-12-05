@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { sitePath } from '../lib/site-path';
 import { cognitiveTermsByLabel, terms } from '../lib/terms';
 ---
 
@@ -12,7 +13,7 @@ import { cognitiveTermsByLabel, terms } from '../lib/terms';
       <p>
         {term.scope === 'bloom-category' && <>Ordinal rank {term.rank}/{cognitiveTermsByLabel.size} · </>}
         {term.ontology && <>Term ID <a href={term.ontology.url}><code>{term.ontology.id}</code></a> · </>}
-        <a href={term.url}>{term.source}</a>
+        <a href={sitePath(term.url)}>{term.source}</a>
       </p>
     </section>
   ))}
