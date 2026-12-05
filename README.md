@@ -17,6 +17,6 @@ Open the local URL printed by Astro. Text and link changes appear as you edit th
 
 - The [overview matrix](src/competence-matrices/overview.md) supplies the landing page’s row order, user-type columns, and importance estimates.
 - A [concept definition](src/concepts/overview.md) uses its `id` as its URL slug and matches the `concept` field in its competence matrix.
-- [User types](src/user-stories/overview.md) supplies audience descriptions and stable role anchors. Use the same anchors in matrix column headers.
-- Competence matrices remain ordinary Markdown tables. Relative Markdown links work in the repository and resolve to the corresponding pages and sections in the site.
+- Per-concept matrices store their objectives and role entries in YAML frontmatter. Put any additional explanation in the Markdown body. See the [matrix format and example](src/competence-matrices/overview.md).
+- The [user-type directory](src/user-stories/overview.md) supplies role IDs, abbreviations, and linked column headings.
 - [Glossary terms](src/glossary/terms.yml) supply keywords, tooltip definitions, and sources. The site follows the dictionary-link convention and documentation styles of [arc-rdm.org](https://arc-rdm.org/).

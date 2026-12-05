@@ -1,9 +1,23 @@
 # Competence matrices
 
-Each [concept](../concepts/overview.md) has a separate matrix. A new matrix starts with linked role headers. Each row focuses on one aspect of the concept that audiences can approach at different Bloom levels.
+Each [concept](../concepts/overview.md) has a separate matrix. Write one `objective` per row in YAML frontmatter and key its entries by role ID or abbreviation (e.g. `wu` or `WU`). A new matrix starts with `rows: []`. The Markdown body can hold additional explanation.
+
+```yaml
+---
+concept: arc-workspace
+status: draft
+rows:
+  - objective: Fit of an optional Workspace Profile to local RDM requirements
+    entries:
+      WU:
+        targets: [bloom-understand]
+        detail: Explain which conventions the project would follow.
+      PI: {status: unassessed}
+---
+```
 
 - **Bloom categories** are Remember, Understand, Apply, Analyse, Evaluate, and Create, following the [DINI/nestor learning objective matrix](../../research/README_LOM-RDM_V3_eng.pdf#page=16).
-- **Audience columns** list the required targets for each [user type](../user-stories/overview.md). For example, `Understand + Apply` requires both. An optional phrase after ` — ` describes the shared outcome. A blank means the focus does not apply. The text `not assessed in this draft` marks an open decision.
+- Each entry requires every Bloom target listed, e.g. `[bloom-understand, bloom-apply]` requires both. Omit a role when the objective does not apply. Column headings link to the [user types](../user-stories/overview.md).
 
 ## Importance overview
 

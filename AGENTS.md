@@ -14,8 +14,7 @@ This repository will contain ARC concept definitions, user groups and goals, per
 
 # Creating matrices
 
-- Add `src/competence-matrices/<concept-file>.md` with its concept ID, draft status, and a definition link. Leave undefined concepts as placeholders.
-- Use one shared objective focus per row and one column per role. Use abbreviations from user-group headings and link role headers directly to those headings, including in the overview.
-- Enter all required Bloom categories in each applicable role cell. Join them with ` + ` (e.g. `Understand + Apply`). An optional phrase after ` — ` describes the shared outcome. Leave the cell blank when the focus does not apply. Write `not assessed in this draft` for an open decision.
-- Initialize each concept matrix with its linked role headers. Add objective rows when drafted.
+- Initialize `src/competence-matrices/<concept-file>.md` with YAML frontmatter containing `concept`, `status: draft`, and `rows: []`. The Markdown body is optional explanatory text.
+- Give each row an `objective` and an `entries` mapping. Use the unprefixed role ID or registered abbreviation as its key, e.g. `wu` or `WU`.
+- List all required Bloom IDs under `targets`. Use `detail` for optional role-specific wording. Omit inapplicable roles and use `{status: unassessed}` for open decisions. See the [matrix format](src/competence-matrices/overview.md).
 - Add a concept row to `overview.md`. Each role cell links to the matrix. Use an em dash until an importance score is proposed, then use the 0–10 scale. Preserve human-edited values.
