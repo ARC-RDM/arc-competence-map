@@ -182,17 +182,16 @@ function readUserTypes() {
 
 export const rolesHtml = Array.from(userTypes.values(), ({ section }) => `<section>${render(roleIndex, section)}</section>`).join('\n');
 
-const conceptByMatrixUrl = new Map(concepts.map((concept) => [
-  routes.get(matrices.get(concept.id)!.file)!,
-  concept,
+const overviewConcepts = new Map(concepts.map(({ id, mediansByRole }) => [
+  routes.get(definitions.get(id)!.file)!,
+  { matrixUrl: routes.get(matrices.get(id)!.file)!, mediansByRole },
 ]));
 
 function renderOverview(metric: 'demand' | 'importance'): string {
   const table = firstTable(document(importanceIndex));
   const [header, ...rows] = table.children;
   const roles = header.children.slice(1).map((cell) => {
-    const link = cell.children.find((node) => node.type === 'link');
-    const id = link?.url.match(/#(role-[a-z0-9-]+)$/)?.[1];
+    const id = roleIdFromHeader(cell);
     if (!id) throw new Error(`Missing linked role ID in overview header "${toString(cell)}"`);
     const role = userTypes.get(id);
     if (!role) throw new Error(`Unknown user type ${id} in ${importanceIndex}`);
@@ -200,20 +199,25 @@ function renderOverview(metric: 'demand' | 'importance'): string {
   });
 
   for (const row of rows) {
-    const matrixLinks = new Set<string>();
-    const title = toString(row.children[0]);
+    const heading = row.children[0];
+    const title = toString(heading);
+    const definition = heading.children.find((node) => node.type === 'link');
+    const concept = definition && overviewConcepts.get(siteLink(definition.url, importanceIndex));
+    if (!concept) throw new Error(`Expected a concept definition link for "${title}" in ${importanceIndex}`);
     roles.forEach((role, index) => {
       const cell = row.children[index + 1];
       const link = cell?.children.find((node) => node.type === 'link');
       if (!link) throw new Error(`Missing overview matrix link for ${title}, ${role.id}`);
-      const matrixUrl = siteLink(link.url, importanceIndex);
+      if (siteLink(link.url, importanceIndex) !== concept.matrixUrl) {
+        throw new Error(`Expected the ${title} matrix for ${role.id} in ${importanceIndex}, found "${link.url}"`);
+      }
       let value = toString(link);
       let description = value === '—' ? 'importance pending' : `importance ${value} out of 10`;
       cell.data ??= {};
       const properties = cell.data.hProperties ??= {};
       if (metric === 'demand') {
-        const median = conceptByMatrixUrl.get(matrixUrl)?.mediansByRole[role.id];
-        if (median === undefined) throw new Error(`Missing cognitive demand entry for ${matrixUrl}, ${role.id}`);
+        const median = concept.mediansByRole[role.id];
+        if (median === undefined) throw new Error(`Missing cognitive demand entry for ${title}, ${role.id}`);
         value = median?.label ?? '—';
         description = median === null ? 'no assigned objectives' : `median cognitive demand ${value}`;
         if (median) {
@@ -221,17 +225,19 @@ function renderOverview(metric: 'demand' | 'importance'): string {
           if (median.upper !== median.lower) properties['data-sort-high'] = median.upper;
         }
         link.children = [{ type: 'text', value }];
-      } else {
+      } else if (value !== '—') {
         const importance = Number(value);
-        if (value.trim() && importance >= 0 && importance <= 10) properties['data-sort-low'] = importance;
+        if (!value.trim() || !Number.isFinite(importance) || importance < 0 || importance > 10) {
+          throw new Error(`Invalid importance "${value}" for ${title}, ${role.id} in ${importanceIndex}. Use 0–10 or —.`);
+        }
+        properties['data-sort-low'] = importance;
       }
       if (value === '—') properties.className = ['pending'];
-      // Every score stays clickable. Tab visits each distinct matrix once per row.
+      // All role cells link to this matrix. One tab stop per row is sufficient.
       link.data = { hProperties: {
         ariaLabel: `${title} matrix, ${role.name}, ${description}`,
-        tabIndex: matrixLinks.has(matrixUrl) ? -1 : undefined,
+        tabIndex: index === 0 ? undefined : -1,
       } };
-      matrixLinks.add(matrixUrl);
     });
   }
   return render(importanceIndex, [table]);
