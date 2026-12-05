@@ -1,15 +1,57 @@
 ---
 concept: arc-workspace
 status: draft
+rows:
+  - objective: Research data and their evolving context in a shared workspace
+    entries:
+      WU: { targets: [bloom-understand] }
+      FM: { targets: [bloom-understand] }
+      PI: { targets: [bloom-understand] }
+      IDM: { targets: [bloom-understand] }
+      IP: { targets: [bloom-understand] }
+      DS: { targets: [bloom-understand] }
+      DEV: { targets: [bloom-understand] }
+      AR: { targets: [bloom-understand] }
+      DC: { status: unassessed }
+      AS: { status: unassessed }
+  - objective: Mapping a workspace state to ARC RO-Crate
+    entries:
+      WU: { targets: [bloom-understand] }
+      FM: { targets: [bloom-understand] }
+      PI: { targets: [bloom-understand] }
+      IDM: { status: unassessed }
+      IP: { targets: [bloom-understand] }
+      DS: { targets: [bloom-understand] }
+      DEV: { targets: [bloom-understand] }
+      AR: { targets: [bloom-understand] }
+      DC: { status: unassessed }
+      AS: { status: unassessed }
+  - objective: Workspace conventions specific to ISA ARC
+    entries:
+      WU: { status: unassessed }
+      FM: { targets: [bloom-understand] }
+      PI: { status: unassessed }
+      IDM: { status: unassessed }
+      IP: { targets: [bloom-understand] }
+      DS: { targets: [bloom-understand] }
+      DEV: { targets: [bloom-understand] }
+      AR: { status: unassessed }
+      DC: { status: unassessed }
+      AS: { status: unassessed }
+  - objective: Fit of an optional Workspace Profile to local RDM requirements
+    entries:
+      WU:
+        targets: [bloom-understand]
+        detail: explain which conventions the project would follow
+      FM: { targets: [bloom-evaluate] }
+      PI: { status: unassessed }
+      IDM: { status: unassessed }
+      IP: { targets: [bloom-evaluate] }
+      DS:
+        targets: [bloom-evaluate]
+        detail: judge the profile against the project’s RDM requirements
+      DEV: { targets: [bloom-evaluate] }
+      AR: { status: unassessed }
+      DC: { status: unassessed }
+      AS: { status: unassessed }
 ---
-
-# ARC Workspace — competence matrix
-
-[Concept definition](../concepts/ARC_Workspace.md) · [Layout and group codes](overview.md)
-
-| Objective focus | [WU](../user-stories/overview.md#role-wu) | [FM](../user-stories/overview.md#role-fm) | [PI](../user-stories/overview.md#role-pi) | [IDM](../user-stories/overview.md#role-idm) | [IP](../user-stories/overview.md#role-ip) | [DS](../user-stories/overview.md#role-ds) | [DEV](../user-stories/overview.md#role-dev) | [AR](../user-stories/overview.md#role-ar) | [DC](../user-stories/overview.md#role-dc) | [AS](../user-stories/overview.md#role-as) |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Research data and their evolving context in a shared workspace | Understand | Understand | Understand | Understand | Understand | Understand | Understand | Understand | not assessed in this draft | not assessed in this draft |
-| Mapping a workspace state to ARC RO-Crate | Understand | Understand | Understand | not assessed in this draft | Understand | Understand | Understand | Understand | not assessed in this draft | not assessed in this draft |
-| Workspace conventions specific to ISA ARC | not assessed in this draft | Understand | not assessed in this draft | not assessed in this draft | Understand | Understand | Understand | not assessed in this draft | not assessed in this draft | not assessed in this draft |
-| Fit of an optional Workspace Profile to local RDM requirements | Understand — explain which conventions the project would follow | Evaluate | not assessed in this draft | not assessed in this draft | Evaluate | Evaluate — judge the profile against the project’s RDM requirements | Evaluate | not assessed in this draft | not assessed in this draft | not assessed in this draft |
