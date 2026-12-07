@@ -2,7 +2,7 @@
 
 - The website explains what ARC offers each audience; further learning resources are linked.
 - Each user type has a stable anchor (`role-wu`, for example) in [the user-type overview](src/user-stories/overview.md). Preserve its ID when changing its display name.
-- Site matrices display the full user-type names from those headings. All role columns are visible initially. Readers can filter each matrix by role.
+- Site matrices show all rows at full height and scroll horizontally when columns exceed the page width. They display the full user-type names from the directory headings. All role columns are visible initially. Readers can filter each matrix by role.
 - Each [competence matrix](src/competence-matrices/overview.md) stores ordered `rows` in YAML frontmatter. Each row has a shared `objective` and `entries` keyed by unprefixed role ID or abbreviation. A role’s `targets` lists all required Bloom IDs. Its optional `detail` qualifies the objective for that role.
 - An omitted role renders as a blank cell. An entry with `status: unassessed` renders as `not assessed in this draft`.
 - The [glossary](src/glossary/terms.yml) covers only Bloom terminology. Use **Remember, Understand, Apply, Analyse, Evaluate, Create** as the revised Bloom categories, following the [DINI/nestor RDM matrix, §4.4, pp. 15–16](research/README_LOM-RDM_V3_eng.pdf#page=15). Each label maps to its published term ID in the draft [Curriculum and Learning Ontology](https://allyfri.github.io/cylo/index-en.html#Cognition).

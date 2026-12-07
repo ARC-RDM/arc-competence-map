@@ -108,10 +108,9 @@ tbody th { font-weight: 550; }
   --matrix-label-width: clamp(8rem, 34vw, 15rem);
   --matrix-role-width: 10rem;
   max-width: 100%;
-  max-block-size: 80dvh;
   margin-block: 1.25rem;
   border-inline: 1px solid var(--site-border);
-  overflow: auto;
+  overflow-x: auto;
 }
 .table-scroll table {
   table-layout: fixed;
