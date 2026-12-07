@@ -1,6 +1,6 @@
 # ARC Competence Map
 
-The ARC Competence Map describes what each user type needs to know or do with an ARC. The site brings together concept definitions, role-specific objectives, and importance estimates from the Markdown in `src/`.
+The ARC Competence Map describes what each user type needs to know or do with an ARC. Each concept has a definition and a matrix of role-specific objectives. The overview shows the median cognitive demand of those objectives for each role.
 
 To add or edit map content, follow the [content contribution guide](CONTRIBUTING.md).
 

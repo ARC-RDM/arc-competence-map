@@ -22,7 +22,7 @@ export function groupOverviewRows<T extends { id: string }>(
       if (assigned.has(id)) throw new Error(`Duplicate group assignment for "${id}" in ${file}`);
       assigned.add(id);
     }
-    // Start from the overview order so tied indices retain the editor's row order.
+    // Keep the incoming row order when positions are tied.
     const members = rows.filter(({ id }) => Object.hasOwn(group.concepts, id));
     members.sort((a, b) => group.concepts[a.id] - group.concepts[b.id]);
     if (members.length) sections.push({ label: group.label, rows: members });

@@ -17,7 +17,7 @@ import { readAudienceRoles } from './target-audience';
 import { cognitiveTermsById, remarkGlossary } from './terms';
 
 const conceptIndex = '/src/concepts/overview.md';
-const importanceIndex = '/src/competence-matrices/overview.md';
+const matrixIndex = '/src/competence-matrices/overview.md';
 
 const markdown = unified()
   .use(remarkParse)
@@ -45,7 +45,7 @@ const routes = new Map([
   [conceptIndex, '/#concepts'],
   ['/src/target-audience/', '/target-audience/'],
   ['/src/user-stories/overview.md', '/target-audience/'],
-  [importanceIndex, '/#concepts'],
+  [matrixIndex, '/#concepts'],
   ['/src/matrix.md', '/#concepts'],
 ]);
 
@@ -123,12 +123,6 @@ function render(file: string, children: RootContent[]): string {
   return markdown.stringify(markdown.runSync(tree));
 }
 
-function firstTable(doc: Document): Table {
-  const table = doc.tree.children.find((node): node is Table => node.type === 'table');
-  if (!table) throw new Error(`Missing table in ${doc.file}`);
-  return table;
-}
-
 function legacyMatrixTable(doc: Document): Table {
   for (const node of doc.tree.children) {
     if (node.type !== 'table') continue;
@@ -165,6 +159,8 @@ export const concepts = Array.from(definitions, ([id, doc]) => {
   return {
     id,
     title: toString(title),
+    url: sitePath(routes.get(doc.file)!),
+    matrixUrl: sitePath(routes.get(matrix.file)!),
     cognitiveDemandByRole,
     mediansByRole,
     coverageByRole,
@@ -175,60 +171,18 @@ export const concepts = Array.from(definitions, ([id, doc]) => {
   };
 });
 
-const overviewConcepts = new Map(concepts.map(({ id, mediansByRole }) => [
-  routes.get(definitions.get(id)!.file)!,
-  { id, matrixUrl: routes.get(matrices.get(id)!.file)!, mediansByRole },
-]));
-
-const overview = document(importanceIndex);
-const [overviewHeader, ...overviewRows] = firstTable(overview).children;
-resolveLinks(overviewHeader, overview.file);
-export const overviewRoles: MatrixRole[] = overviewHeader.children.slice(1).map((cell) => {
-  const id = roleIdFromHeader(cell);
-  if (!id) throw new Error(`Missing linked role ID in overview header "${toString(cell)}"`);
-  const role = userTypes.get(id);
-  if (!role) throw new Error(`Unknown user type ${id} in ${importanceIndex}`);
-  return { id, name: role.name, abbreviation: role.abbreviation };
-});
-
-function overviewGroups(metric: 'demand' | 'importance') {
-  const rows = overviewRows.map((row) => {
-    const heading = row.children[0];
-    const title = toString(heading);
-    const definition = heading.children.find((node) => node.type === 'link');
-    const url = definition && siteLink(definition.url, importanceIndex);
-    const concept = url && overviewConcepts.get(url);
-    if (!url || !concept) throw new Error(`Expected a concept definition link for "${title}" in ${importanceIndex}`);
-    const cells = overviewRoles.map((role, index) => {
-      const link = row.children[index + 1]?.children.find((node) => node.type === 'link');
-      if (!link) throw new Error(`Missing overview matrix link for ${title}, ${role.id}`);
-      if (siteLink(link.url, importanceIndex) !== concept.matrixUrl) {
-        throw new Error(`Expected the ${title} matrix for ${role.id} in ${importanceIndex}, found "${link.url}"`);
-      }
-      let value = toString(link);
-      let description = value === '—' ? 'importance pending' : `importance ${value} out of 10`;
-      let low: number | undefined;
-      let high: number | undefined;
-      if (metric === 'demand') {
-        const median = concept.mediansByRole[role.id];
-        if (median === undefined) throw new Error(`Missing cognitive demand entry for ${title}, ${role.id}`);
-        value = median?.label ?? '—';
-        description = median === null ? 'no assigned objectives' : `median cognitive demand ${value}`;
-        low = median?.lower;
-        if (median && median.upper !== median.lower) high = median.upper;
-      } else if (value !== '—') {
-        const importance = Number(value);
-        if (!value.trim() || !Number.isFinite(importance) || importance < 0 || importance > 10) {
-          throw new Error(`Invalid importance "${value}" for ${title}, ${role.id} in ${importanceIndex}. Use 0–10 or —.`);
-        }
-        low = importance;
-      }
-      return { value, url: sitePath(concept.matrixUrl), description: `${title} matrix, ${role.name}, ${description}`, low, high };
-    });
-    return { id: concept.id, title, url: sitePath(url), cells };
+const overviewRows = concepts.map(({ id, title, url, matrixUrl, mediansByRole }) => {
+  const cells = matrixRoles.map(role => {
+    const median = mediansByRole[role.id];
+    if (median === undefined) throw new Error(`Missing cognitive demand entry for ${title}, ${role.id}`);
+    const value = median?.label ?? '—';
+    const demand = median ? `median cognitive demand ${value}` : 'no assigned objectives';
+    return {
+      value, url: matrixUrl, description: `${title} matrix, ${role.name}, ${demand}`,
+      low: median?.lower, high: median && median.upper !== median.lower ? median.upper : undefined,
+    };
   });
-  return groupOverviewRows(overview.meta.groups, rows, importanceIndex);
-}
+  return { id, title, url, cells };
+}).sort((a, b) => a.title.localeCompare(b.title, 'en'));
 
-export const demandGroups = overviewGroups('demand');
-export const importanceGroups = overviewGroups('importance');
+export const demandGroups = groupOverviewRows(document(matrixIndex).meta.groups, overviewRows, matrixIndex);

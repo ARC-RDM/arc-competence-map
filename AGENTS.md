@@ -1,6 +1,6 @@
 # Purpose
 
-This repository will contain ARC concept definitions, user groups and goals, per-concept competence matrices, and a human-maintained importance overview for arc-rdm.org. These will guide audience-specific entry points for “What is an ARC for me?” Research will supply cited evidence for vocabulary reuse.
+This repository contains ARC concept definitions, user groups and goals, and per-concept competence matrices for arc-rdm.org. These guide audience-specific entry points for “What is an ARC for me?” Research supplies cited evidence for vocabulary reuse.
 
 # Rules
 
@@ -18,4 +18,4 @@ This repository will contain ARC concept definitions, user groups and goals, per
 - Initialize `src/competence-matrices/<concept-file>.md` with YAML frontmatter containing `concept`, `status: draft`, and `rows: []`. The Markdown body is optional explanatory text.
 - Give each row an `objective` and an `entries` mapping. Use the unprefixed role ID or registered abbreviation as its key, e.g. `wu` or `WU`.
 - List all required Bloom IDs under `targets`. Use `detail` for optional role-specific wording. Omit inapplicable roles and use `{status: unassessed}` for open decisions. See the [matrix format](src/competence-matrices/overview.md).
-- Add a concept row to `overview.md`. Each role cell links to the matrix. Use an em dash until an importance score is proposed, then use the 0–10 scale. Preserve human-edited values.
+- Set editorial groups and concept order in the [overview frontmatter](src/competence-matrices/overview.md#bloom-overview). The site builds the overview from paired definitions and matrices, uses the target audience files for role columns, and calculates median cognitive demand from assigned Bloom targets.

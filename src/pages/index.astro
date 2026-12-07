@@ -1,5 +1,34 @@
 ---
-import ConceptOverview from '../components/ConceptOverview.astro';
+import OverviewMatrix from '../components/OverviewMatrix.astro';
+import Layout from '../layouts/Layout.astro';
+import { demandGroups, matrixRoles } from '../lib/catalog';
+import { sitePath } from '../lib/site-path';
+
+const description = 'For each role, the median uses the highest required Bloom rank per objective, out of 6. A dash means no assigned targets.';
 ---
 
-<ConceptOverview metric="demand" />
+<Layout title="ARC concept overview · Median cognitive demand" {description}>
+  <header class="page-heading" id="concepts">
+    <h1 id="overview-heading">ARC concept overview</h1>
+    <h2 id="demand-heading">Median cognitive demand</h2>
+    <p id="metric-description">{description}</p>
+    <p id="matrix-navigation">Select a concept for its definition or a cell for its competence matrix. Role arrows sort by cognitive demand{demandGroups.some(group => group.label) ? ' within each group' : ''}. Role names open their descriptions.</p>
+  </header>
+  <OverviewMatrix roles={matrixRoles} groups={demandGroups}
+    labelledBy="overview-heading demand-heading" describedBy="metric-description matrix-navigation" />
+  <!-- Keep bookmarks to the former overview directory working after its move. -->
+  <script define:vars={{ audiencePath: sitePath('/target-audience/') }}>
+    function forwardAudienceBookmark() {
+      const hash = window.location.hash;
+      if (hash === '#user-types' || /^#role-[a-z0-9-]+$/.test(hash)) {
+        window.location.replace(audiencePath + window.location.search + hash);
+      }
+    }
+    forwardAudienceBookmark();
+    window.addEventListener('hashchange', forwardAudienceBookmark);
+  </script>
+</Layout>
+
+<style>
+  h2 { margin-block-start: 1rem; }
+</style>

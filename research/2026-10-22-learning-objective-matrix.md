@@ -2,7 +2,7 @@
 
 Recorded: 2026-10-22.
 
-This note records evidence for the ARC competence matrices and importance overview, separating source guidance from project choices. The implementation guidance is in [AGENTS.md](../AGENTS.md) and [decisions.md](../decisions.md). The [preliminary research](2026-10-21.md) retains superseded proposals as historical context.
+This note records evidence for the ARC competence matrices and the project choices discussed in October 2026. The current overview summarizes median cognitive demand from assigned Bloom targets. See the [preliminary research](2026-10-21.md) for earlier proposals and [AGENTS.md](../AGENTS.md) and [decisions.md](../decisions.md) for current implementation guidance.
 
 ## Source and archived copy
 
@@ -18,19 +18,19 @@ Petersen, B., Altemeier, F., Boße, S., et al. (2025). *Learning Objectives Matr
 
 Page links below refer to this archived PDF. If a Markdown viewer does not honor PDF page fragments, use the printed page number. Statements about the source's technical maturity describe this release, not an independently verified status of later work.
 
-## Project design
+## Project design in October 2026
 
 These are project choices, not claims from the publication:
 
 - The website answers **what an ARC is for a particular user group**. Each concept has a competence matrix in [competence-matrices/](../src/competence-matrices/): conceptual-understanding objectives with Bloom categories form the rows; user groups form the columns.
-- The separate [overview](../src/competence-matrices/overview.md) has concept × user-group cells linking to those matrices, labelled with 0–10 human editorial importance. This overview is not a competence matrix.
+- The overview design at the time linked each concept × user-group cell to its matrix and displayed a human estimate of importance.
 - Learning and training resources will be linked from the website. Designing workshops, exercises, assessments, proficiency progression, or complete learning paths is outside this site's purpose.
 - Alignment with emerging NFDI models remains important. Reuse their concepts, identifiers, and useful distinctions in proportion to this explanatory purpose; do not import a training-material architecture merely because the website supports understanding.
 - Use revised Bloom terms: **Remember, Understand, Apply, Analyse, Evaluate, Create**. Attach them to learning objectives in audience/context, not to concepts or groups universally.
 - Reuse established ontology vocabulary. Local records for ARC concepts, stories, mappings, and a documented application profile are acceptable; this does not authorize inventing new ontology classes or properties.
 - Agents should be able to maintain and consume the records, and agentic systems also remain an intended audience.
 - The live arc-rdm.org content is not a source for current ARC concept recommendations.
-- Importance is separate from Bloom cognitive demand; the 0–10 values are project editorial judgments, not a scale supplied by the publication. Knowledge dimensions remain optional annotations; O*NET is not a project foundation.
+- The project chose a 0–10 editorial importance scale independently of the publication’s Bloom categories. Knowledge dimensions remain optional annotations; O*NET is not a project foundation.
 
 ## Relevant passages and their implications
 
@@ -92,7 +92,7 @@ The four knowledge dimensions are a separate annotation: factual knowledge conce
 
 ## Application to ARC
 
-Concept records define current ARC meaning. Audience records supply goals and context. Per-concept competence matrices connect conceptual-understanding objectives and revised Bloom terms to user groups. The separate [overview](../src/competence-matrices/overview.md) links each concept–group pair to its matrix and records human editorial importance from 0–10. Individual assignments remain reviewable proposals; see [decisions.md](../decisions.md) for current design choices.
+Concept records define current ARC meaning. Audience records supply goals and context. Per-concept competence matrices connect conceptual-understanding objectives and revised Bloom terms to user groups. The [overview](../src/competence-matrices/overview.md) links each concept–group pair to its matrix. Individual assignments remain reviewable proposals; see [decisions.md](../decisions.md) for current design choices.
 
 The website uses those entries to shape explanations and link further resources. For the agentic-system audience, state observable capabilities explicitly; the publication does not establish human cognitive attainment in software agents.
 

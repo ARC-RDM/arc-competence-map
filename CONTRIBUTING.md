@@ -6,8 +6,7 @@ To suggest a change in plain language, name the role, the concept, and the task.
 
 1. Make a copy of the [Workspace user file](src/target-audience/wu.md) in the same folder. Give the role a name and an unused ID and abbreviation. For example, a proposed *Workflow author* could use `wa.md`, ID `wa`, and abbreviation `WA`. Set `order` to place it on the **Target audience** page.
 2. Replace the description with one sentence about who does the work. Under `goals`, say what they need from an ARC. A Workflow author might need to “record which inputs and parameters produced a workflow result.”
-3. Add a column to the [importance table](src/competence-matrices/overview.md). Copy a neighbouring column, including its separator. For this example, change the heading to `[WA](../target-audience/wa.md)`. Give each concept a pending score such as `[—](ARC_Workspace.md)`. Keep WU and DS first, then follow the audience directory order.
-4. Review the objectives that support the role’s goals. [Assess the role](#change-a-bloom-assessment) where a row already covers the work. [Add an objective](#add-an-objective) where a task is missing.
+3. Review the objectives that support the role’s goals. [Assess the role](#change-a-bloom-assessment) where a row already covers the work. [Add an objective](#add-an-objective) where a task is missing. The site adds the role’s column automatically.
 
 To update an existing role’s description or goals, edit its [role file](src/target-audience/) and keep its ID.
 
@@ -41,10 +40,6 @@ If the matrix already contains objectives, copy an existing row and edit the cop
 
 The [Bloom glossary](src/glossary/terms.yml) gives the definition and source for each category.
 
-## Change an importance score
-
-Find the concept’s row and the role’s column in the [importance table](src/competence-matrices/overview.md#importance-overview). For example, to propose 7 for a Workspace user learning about Workspace Profiles, change `[—](Workspace_Profile.md)` to `[7](Workspace_Profile.md)` in the WU column. Use 0–10, or an em dash for a pending decision. Explain how much the concept matters to that role’s work. Bloom is assessed separately.
-
 ## Correct a concept definition
 
 Open the definition from the [concept index](src/concepts/overview.md). Keep its ID so existing links to the concept page keep working. Define the term in one or two sentences. Link the arc-rdm.org explanation and a relevant specification or version where available. Include those URLs under `sources` and identify drafts. [Example definition](src/concepts/ARC_RO-Crate.md).
@@ -53,7 +48,7 @@ Open the definition from the [concept index](src/concepts/overview.md). Keep its
 
 1. Copy the [definition template](src/concepts/_template.md), choose a unique lowercase ID, and link the definition from the concept index.
 2. In [competence-matrices](src/competence-matrices/), copy a matrix and give it the same filename as the definition. Set `concept` to the new ID and start with `status: draft` and `rows: []`. Remove any objectives from the copy.
-3. In the [matrix overview](src/competence-matrices/overview.md#importance-overview), put the ID in the appropriate group. Its number sets the display order, with lower numbers first. Copy a table row, link the concept name to its definition, and link each role’s pending score to the new matrix.
+3. The site adds the concept and its matrix to the overview automatically. To place the concept in a group, add its ID under that group’s `concepts` mapping. Its number sets the display order, with lower numbers first. See the [overview groups](src/competence-matrices/overview.md#bloom-overview).
 
 ## Submit your edit
 
