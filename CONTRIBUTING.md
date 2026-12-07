@@ -1,81 +1,58 @@
-# Contributing to the ARC Competence Map
+# Contribute to the ARC Competence Map
 
-Start with a question someone in an ARC user role needs to answer. For example, a Workspace user might ask, “Which conventions would my project adopt if we used this Workspace Profile?” The concept definition explains the term. The matrix records what that user needs to understand or do. The importance overview records how much the concept matters to that audience.
+To suggest a change in plain language, name the role, the concept, and the task. For example, “Our Workspace users have to judge whether a profile meets project requirements. Could we add **Evaluate** for that task?” [Open a content issue](https://github.com/kMutagene/arc-competence-map/issues/new).
 
-## Edit a definition or add a concept
+## Add a role
 
-1. Find the concept in the [concept index](src/concepts/overview.md). For a clarification, edit its existing file and preserve its `id`. That ID supplies the public URL and connects the definition to its matrix.
-2. For a new concept, copy the [definition template](src/concepts/_template.md) into the same directory. Give the file a descriptive name such as `ARC_Workspace.md`. Choose a unique lowercase, hyphen-separated ID such as `arc-workspace`. Keep the template’s status and language for an English draft. Use its main heading for the reader-facing name.
-3. Define the concept in one or two sentences. Link related definitions by relative filename. Add the arc-rdm.org explanation and the relevant reference or versioned specification where available. Put each URL under `sources` as a `- url:` entry and give it a descriptive link in the body. Label draft specifications as drafts. See the [ARC RO-Crate definition](src/concepts/ARC_RO-Crate.md).
-4. Link a new definition from the relevant section of the concept index. Create a file with the same filename in [competence-matrices](src/competence-matrices/). Start with this frontmatter, substituting the new definition’s ID for `arc-workspace`.
+1. Make a copy of the [Workspace user file](src/target-audience/wu.md) in the same folder. Give the role a name and an unused ID and abbreviation. For example, a proposed *Workflow author* could use `wa.md`, ID `wa`, and abbreviation `WA`. Set `order` to place it on the **Target audience** page.
+2. Replace the description with one sentence about who does the work. Under `goals`, say what they need from an ARC. A Workflow author might need to “record which inputs and parameters produced a workflow result.”
+3. Add a column to the [importance table](src/competence-matrices/overview.md). Copy a neighbouring column, including its separator. For this example, change the heading to `[WA](../target-audience/wa.md)`. Give each concept a pending score such as `[—](ARC_Workspace.md)`. Keep WU and DS first, then follow the audience directory order.
+4. Review the objectives that support the role’s goals. [Assess the role](#change-a-bloom-assessment) where a row already covers the work. [Add an objective](#add-an-objective) where a task is missing.
 
-   ```yaml
-   ---
-   concept: arc-workspace
-   status: draft
-   rows: []
-   ---
-   ```
+To update an existing role’s description or goals, edit its [role file](src/target-audience/) and keep its ID.
 
-5. Add the concept to the [matrix overview](src/competence-matrices/overview.md). Copy a neighboring table row, link the concept name to the new definition, and point **every role cell** to the new matrix. Start each role cell with a linked em dash, e.g. `[—](ARC_Workspace.md)` for that filename. Place the new ID under the appropriate frontmatter group’s `concepts` mapping. Lower integer positions appear first. A concept can belong to one group or appear under **Ungrouped**.
+## Add an objective
 
-## Add or revise an objective
-
-Open the concept’s matrix and identify one question its intended readers should be able to answer. Use one `objective` for the shared focus and `entries` to describe what each role needs. Replace `rows: []` with an ordered list for the first objective, or append an item to the existing list. For example, this is one possible row for [ARC Workspace](src/competence-matrices/ARC_Workspace.md).
+An objective says what someone should be able to do. For example, an ARC reuser (`AR`) may need to trace a result back to its inputs. To propose this as the first objective in the [Workflow Run extension matrix](src/competence-matrices/Workflow_Run_Extension.md), replace `rows: []` with this example.
 
 ```yaml
 rows:
-  - objective: Fit of an optional Workspace Profile to project requirements
+  - objective: Trace a workflow output to the inputs that produced it.
     entries:
-      WU:
-        targets: [bloom-understand]
-        detail: Explain which conventions the project would adopt.
-      DS:
-        targets: [bloom-analyse, bloom-evaluate]
-        detail: Compare the profile with local requirements and judge its fit.
-      PI: {status: unassessed}
+      AR: { targets: [bloom-analyse] }
 ```
 
-The Data Steward needs **both** targets in this example. Use an unprefixed role ID (`ds`) or its registered abbreviation (`DS`) once per row. List Workspace user first, then Data Steward, followed by applicable roles in directory order. Use `detail` when a role needs more specific wording. Omit a role when the objective does not apply. If the assignment is still open, give the role only `status: unassessed`. Use the Markdown body for notes that apply to the matrix as a whole.
+If the matrix already contains objectives, copy an existing row and edit the copy. Give each role that shares the objective its own entry. Use `detail` when you need to say what the task looks like for a particular role.
 
-Choose each target for an activity the role needs to perform. For example, include Analyse alongside Evaluate when the role must compare parts of a profile as well as judge its fit. The six target IDs in rank order are `bloom-remember`, `bloom-understand`, `bloom-apply`, `bloom-analyse`, `bloom-evaluate`, and `bloom-create`. The [glossary](src/glossary/terms.yml) gives definitions, sources, and the published ontology identifiers.
+## Change a Bloom assessment
 
-## Review importance and cognitive demand
+1. Find the objective and role in the concept’s matrix. In [ARC Workspace](src/competence-matrices/ARC_Workspace.md), the Workspace user (`WU`) currently has **Understand** for the objective about the fit of a Workspace Profile.
+2. Choose the actions the role needs. If users must both **explain** the conventions and **judge** their fit, change that one entry to `WU: { targets: [bloom-understand, bloom-evaluate] }`. The cell will show **Understand + Evaluate**.
+3. For an open decision, use `WU: { status: unassessed }`. If the objective does not apply to the role, omit its entry. The site updates **Median cognitive demand** automatically.
 
-To propose a change in **Importance**, edit the link text at the intersection of the concept row and role column in the [overview table](src/competence-matrices/overview.md). Use a human estimate from 0 to 10 or an em dash (—) for a pending estimate. Explain the role’s need when proposing a score and preserve the other human-edited values.
+| What the role needs to do | Bloom target to enter |
+| --- | --- |
+| Recall a term or fact | `bloom-remember` |
+| Explain what something means | `bloom-understand` |
+| Carry out a procedure | `bloom-apply` |
+| Trace how parts relate to one another | `bloom-analyse` |
+| Judge something against criteria | `bloom-evaluate` |
+| Design something new | `bloom-create` |
 
-**Median cognitive demand** is calculated from the objectives. In the example above, the Workspace user contributes rank 2 for that row and the Data Steward contributes rank 5, the higher of their two targets. Each assigned row counts once for its role. Blank and unassessed entries are skipped. When the two middle ranks differ, the overview displays both. A concept can have a high importance estimate even while its objectives are being drafted.
+## Change an importance score
 
-## Add a role and its goals
+Find the concept’s row and the role’s column in the [importance table](src/competence-matrices/overview.md#importance-overview). For example, to propose 7 for a Workspace user learning about Workspace Profiles, change `[—](Workspace_Profile.md)` to `[7](Workspace_Profile.md)` in the WU column. Use 0–10, or an em dash for a pending decision. Explain how much the concept matters to that role’s work. Bloom is assessed separately.
 
-Each file in [target-audience](src/target-audience/) describes one role. Use `<id>.md` as its filename and preserve that ID when changing its display name. Choose a unique abbreviation and an integer `order` for the role’s position in the directory. Use the Markdown body to describe who acts in this role. Under `goals`, list specific outcomes they need from an ARC. For example, a Workspace user record could read as follows.
+## Correct a concept definition
 
-```markdown
----
-id: wu
-name: Workspace user
-abbreviation: WU
-order: 10
-goals:
-  - Record enough context for a collaborator to interpret the project’s data.
----
+For a correction, open the definition from the [concept index](src/concepts/overview.md) and keep its ID. Define the term in one or two sentences. Link the arc-rdm.org explanation and a relevant specification or version where available. Include those URLs under `sources` and identify drafts. [Example definition](src/concepts/ARC_RO-Crate.md).
 
-A researcher working with colleagues on data and metadata for one project.
-```
+## Add a concept
 
-In the [overview table](src/competence-matrices/overview.md), add a column headed by a link to the role file, following the pattern `[WU](../target-audience/wu.md)`. Add one linked em dash in that column for each concept, pointing to its matrix. For each existing objective, ask which of the role’s goals it supports and what the role would need to do. Add targets under the role’s ID or abbreviation where applicable, mark open decisions as unassessed, and omit inapplicable entries. If a goal needs an objective the matrix does not cover, add a row and consider which other roles share that need.
+1. Copy the [definition template](src/concepts/_template.md), choose a unique lowercase ID, and link the definition from the concept index.
+2. In [competence-matrices](src/competence-matrices/), copy a matrix and give it the same filename as the definition. Set `concept` to the new ID and start with `status: draft` and `rows: []`. Remove any objectives from the copy.
+3. In the [matrix overview](src/competence-matrices/overview.md), put the ID in the appropriate group. Copy a table row, link the concept name to its definition, and link each role’s pending score to the new matrix.
 
-## Contribute evidence
+## Submit your edit
 
-Use NFDI-adjacent terms with their published meanings and identifiers. The glossary covers Bloom terminology. Cite the source and page or section for vocabulary evidence in [research](research/), and use [decisions.md](decisions.md) for the current design choices. Update the latter when a choice changes. Link to learning resources when useful and keep course design outside the map.
-
-## Check and submit the change
-
-You can propose wording directly in GitHub by opening the relevant Markdown file, selecting the pencil icon, and submitting the edit on a branch as a pull request. Open changed source links to check that they support the wording.
-
-For a local preview, follow the [README instructions](README.md#run-locally). Run `npm test` and `npm run build` from the repository root.
-
-- Open the concept from the overview, follow a role cell to its matrix, and check the affected role’s targets and importance in their respective views.
-- Follow the role’s column heading from the overview and from a concept matrix. Both links should land on the role’s description and goals on the **Target audience** page. The stable path for Workspace user is `/target-audience/#role-wu` relative to the site base.
-
-Commit each logical change separately. In a pull request, name the affected concept and audience, cite the source for a changed definition, and explain any proposed target or score in terms of the role’s work.
+On GitHub, use the pencil icon to edit a file and propose the change in a pull request. Keep related edits together. Tell reviewers which role and task motivated the change, and link the source for a revised definition. If you edit locally, the [README](README.md#run-locally) explains how to preview and check your work.
