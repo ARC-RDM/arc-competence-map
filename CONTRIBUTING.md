@@ -39,19 +39,21 @@ If the matrix already contains objectives, copy an existing row and edit the cop
 | Judge something against criteria | `bloom-evaluate` |
 | Design something new | `bloom-create` |
 
+The [Bloom glossary](src/glossary/terms.yml) gives the definition and source for each category.
+
 ## Change an importance score
 
 Find the concept’s row and the role’s column in the [importance table](src/competence-matrices/overview.md#importance-overview). For example, to propose 7 for a Workspace user learning about Workspace Profiles, change `[—](Workspace_Profile.md)` to `[7](Workspace_Profile.md)` in the WU column. Use 0–10, or an em dash for a pending decision. Explain how much the concept matters to that role’s work. Bloom is assessed separately.
 
 ## Correct a concept definition
 
-For a correction, open the definition from the [concept index](src/concepts/overview.md) and keep its ID. Define the term in one or two sentences. Link the arc-rdm.org explanation and a relevant specification or version where available. Include those URLs under `sources` and identify drafts. [Example definition](src/concepts/ARC_RO-Crate.md).
+Open the definition from the [concept index](src/concepts/overview.md). Keep its ID so existing links to the concept page keep working. Define the term in one or two sentences. Link the arc-rdm.org explanation and a relevant specification or version where available. Include those URLs under `sources` and identify drafts. [Example definition](src/concepts/ARC_RO-Crate.md).
 
 ## Add a concept
 
 1. Copy the [definition template](src/concepts/_template.md), choose a unique lowercase ID, and link the definition from the concept index.
 2. In [competence-matrices](src/competence-matrices/), copy a matrix and give it the same filename as the definition. Set `concept` to the new ID and start with `status: draft` and `rows: []`. Remove any objectives from the copy.
-3. In the [matrix overview](src/competence-matrices/overview.md), put the ID in the appropriate group. Copy a table row, link the concept name to its definition, and link each role’s pending score to the new matrix.
+3. In the [matrix overview](src/competence-matrices/overview.md#importance-overview), put the ID in the appropriate group. Its number sets the display order, with lower numbers first. Copy a table row, link the concept name to its definition, and link each role’s pending score to the new matrix.
 
 ## Submit your edit
 
