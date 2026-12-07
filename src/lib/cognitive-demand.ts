@@ -61,7 +61,6 @@ export function roleIdFromHeader(cell: TableCell): string | undefined {
 export function prepareCompetenceMatrix(source: Table, file: string) {
   const table = roleTargetTable(source, file);
   const [header, ...rows] = table.children;
-  const objectives = rows.map((row) => ({ row, lowestRank: cognitiveTermsByLabel.size + 1 }));
   const demand: Record<string, string | null> = {};
   const mediansByRole: Record<string, ReturnType<typeof medianDemand>> = {};
   const coverageByRole: Record<string, { assigned: number; open: number }> = {};
@@ -72,8 +71,8 @@ export function prepareCompetenceMatrix(source: Table, file: string) {
 
     const assignedRanks: number[] = [];
     let open = 0;
-    for (const [index, objective] of objectives.entries()) {
-      const targetCell = objective.row.children[column];
+    for (const [index, row] of rows.entries()) {
+      const targetCell = row.children[column];
       const value = toString(targetCell);
       if (!value) continue;
       if (value === 'not assessed in this draft') {
@@ -87,16 +86,14 @@ export function prepareCompetenceMatrix(source: Table, file: string) {
       targetCell.data.hProperties ??= {};
       targetCell.data.hProperties['data-sort-low'] = highestRank;
       assignedRanks.push(highestRank);
-      for (const target of targets) objective.lowestRank = Math.min(objective.lowestRank, target.rank);
     }
     const median = medianDemand(assignedRanks);
     mediansByRole[roleId] = median;
     demand[roleId] = median?.label ?? null;
     coverageByRole[roleId] = { assigned: assignedRanks.length, open };
   }
-  const sortedRows = objectives.sort((a, b) => a.lowestRank - b.lowestRank).map(({ row }) => row);
   return {
-    table: { ...table, children: [header, ...sortedRows] },
+    table,
     cognitiveDemandByRole: demand,
     mediansByRole,
     coverageByRole,
