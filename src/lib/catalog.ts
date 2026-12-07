@@ -133,7 +133,9 @@ export interface MatrixRole {
   abbreviation?: string;
 }
 
-export const matrixRoles: MatrixRole[] = Array.from(userTypes, ([id, { name, abbreviation }]) => ({ id, name, abbreviation }));
+const matrixRolePriority: Record<string, number> = { 'role-wu': 0, 'role-ds': 1 };
+export const matrixRoles: MatrixRole[] = Array.from(userTypes, ([id, { name, abbreviation }]) => ({ id, name, abbreviation }))
+  .sort((a, b) => (matrixRolePriority[a.id] ?? 2) - (matrixRolePriority[b.id] ?? 2));
 
 export const concepts = Array.from(definitions, ([id, doc]) => {
   const matrix = matrices.get(id);
