@@ -50,7 +50,7 @@ export function tableFromMatrixRows(rows: unknown, roles: readonly MatrixRole[],
       roleIds.set(key, role.id);
     }
     header.push({ type: 'tableCell', children: [{
-      type: 'link', url: `/#${role.id}`, children: [{ type: 'text', value: role.name }],
+      type: 'link', url: `/target-audience/#${role.id}`, children: [{ type: 'text', value: role.name }],
     }] });
   }
 

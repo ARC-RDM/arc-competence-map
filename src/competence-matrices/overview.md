@@ -68,7 +68,7 @@ rows:
 ```
 
 - **Bloom categories** are Remember, Understand, Apply, Analyse, Evaluate, and Create, following the [DINI/nestor learning objective matrix](../../research/README_LOM-RDM_V3_eng.pdf#page=16).
-- Each entry requires every Bloom target listed, e.g. `[bloom-understand, bloom-apply]` requires both. Omit a role when the objective does not apply. Column headings link to the [user types](../user-stories/overview.md).
+- Each entry requires every Bloom target listed, e.g. `[bloom-understand, bloom-apply]` requires both. Omit a role when the objective does not apply. Column headings link to the [target audience files](../target-audience/).
 
 ## Importance overview
 
@@ -80,7 +80,7 @@ Lower indices appear first. Tied groups follow their declaration order and tied 
 
 Select a concept for its definition or an audience cell for its matrix. Importance is scored from 0 to 10 independently of Bloom or objective applicability. A dash (—) means the score is pending.
 
-| Concept | [WU](../user-stories/overview.md#role-wu) | [DS](../user-stories/overview.md#role-ds) | [FM](../user-stories/overview.md#role-fm) | [PI](../user-stories/overview.md#role-pi) | [IDM](../user-stories/overview.md#role-idm) | [IP](../user-stories/overview.md#role-ip) | [DEV](../user-stories/overview.md#role-dev) | [AR](../user-stories/overview.md#role-ar) | [DC](../user-stories/overview.md#role-dc) | [AS](../user-stories/overview.md#role-as) |
+| Concept | [WU](../target-audience/wu.md) | [DS](../target-audience/ds.md) | [FM](../target-audience/fm.md) | [PI](../target-audience/pi.md) | [IDM](../target-audience/idm.md) | [IP](../target-audience/ip.md) | [DEV](../target-audience/dev.md) | [AR](../target-audience/ar.md) | [DC](../target-audience/dc.md) | [AS](../target-audience/as.md) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | [ARC RDM](../concepts/ARC_RDM.md) | [—](ARC_RDM.md) | [—](ARC_RDM.md) | [—](ARC_RDM.md) | [—](ARC_RDM.md) | [—](ARC_RDM.md) | [—](ARC_RDM.md) | [—](ARC_RDM.md) | [—](ARC_RDM.md) | [—](ARC_RDM.md) | [—](ARC_RDM.md) |
 | [Annotation principles](../concepts/Annotation_Principles.md) | [—](Annotation_Principles.md) | [—](Annotation_Principles.md) | [—](Annotation_Principles.md) | [—](Annotation_Principles.md) | [—](Annotation_Principles.md) | [—](Annotation_Principles.md) | [—](Annotation_Principles.md) | [—](Annotation_Principles.md) | [—](Annotation_Principles.md) | [—](Annotation_Principles.md) |

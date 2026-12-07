@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { demandGroups, importanceGroups, overviewRoles, rolesHtml } from '../lib/catalog';
+import { demandGroups, importanceGroups, overviewRoles } from '../lib/catalog';
 import { sitePath } from '../lib/site-path';
 import OverviewMatrix from './OverviewMatrix.astro';
 
@@ -28,10 +28,17 @@ const description = isDemand
   </header>
   <OverviewMatrix roles={overviewRoles} {groups}
     labelledBy="overview-heading" describedBy="metric-description matrix-navigation" />
-  <details class="role-directory">
-    <summary>User types</summary>
-    <div id="user-types" class="roles" set:html={rolesHtml} />
-  </details>
+  <!-- Keep bookmarks to the former overview directory working after its move. -->
+  <script define:vars={{ audiencePath: sitePath('/target-audience/') }}>
+    function forwardAudienceBookmark() {
+      const hash = window.location.hash;
+      if (hash === '#user-types' || /^#role-[a-z0-9-]+$/.test(hash)) {
+        window.location.replace(audiencePath + window.location.search + hash);
+      }
+    }
+    forwardAudienceBookmark();
+    window.addEventListener('hashchange', forwardAudienceBookmark);
+  </script>
 </Layout>
 
 <style>

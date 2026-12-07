@@ -76,23 +76,6 @@ p { margin: .7rem 0 1rem; }
 .prose li { margin-block: .3rem; }
 .prose li::marker { color: var(--site-primary); }
 .prose code { overflow-wrap: anywhere; }
-.role-directory { margin-block: 1.5rem; }
-.role-directory summary {
-  width: fit-content;
-  cursor: pointer;
-  color: var(--site-primary);
-  font-weight: 600;
-}
-.role-directory summary:hover { text-decoration: underline; }
-.role-directory[open] summary { margin-bottom: .75rem; }
-.roles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
-  gap: 1.25rem 2.5rem;
-}
-.roles section { padding-block: .75rem; border-top: 1px solid var(--site-border); }
-.roles p { margin-block: .5rem 0; }
-.roles h3:target { color: var(--site-primary); }
 
 table { width: 100%; border-collapse: separate; border-spacing: 0; }
 th, td {

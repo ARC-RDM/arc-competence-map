@@ -28,7 +28,7 @@ Matrix notes.
 `, 'matrix.md');
   assert.equal(body, 'Matrix notes.\n');
   const [header, row] = tableFromMatrixRows(meta.rows, roles, 'matrix.md', terms).children;
-  assert.equal(header.children[1].children[0].url, '/#role-workspace-user');
+  assert.equal(header.children[1].children[0].url, '/target-audience/#role-workspace-user');
   assert.deepEqual(row.children.map((cell) => toString(cell)), [
     'Working with a template', 'Understand + Apply — Explain and use the template.',
     'not assessed in this draft', '',

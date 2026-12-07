@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { audienceRoles } from '../lib/catalog';
+---
+
+<Layout title="Target audience">
+  <header class="page-heading">
+    <h1 id="user-types">Target audience</h1>
+    <p>These draft goals describe what each role needs from an ARC. One person may work in several roles.</p>
+  </header>
+  <div class="directory">
+    <nav aria-label="User roles">
+      <ul>
+        {audienceRoles.map(role => <li><a href={'#' + role.id}>{role.name}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      {audienceRoles.map(role => (
+        <section class="prose" aria-labelledby={role.id}>
+          <h2 id={role.id}>{role.name} ({role.abbreviation})</h2>
+          <div set:html={role.descriptionHtml} />
+          {role.goals.length > 0 && (
+            <>
+              <h3>Goals</h3>
+              <ul>{role.goals.map(goal => <li>{goal}</li>)}</ul>
+            </>
+          )}
+        </section>
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .directory { display: grid; grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr); gap: 2rem; margin-block-start: 2rem; }
+  nav ul { list-style: none; padding: 0; margin: 0; }
+  nav a { display: inline-block; padding-block: .2rem; }
+  section { border-top: 1px solid var(--site-border); padding-block: 1rem; }
+  h2:target { color: var(--site-primary); }
+  section h3 { font-size: 1rem; margin-block: .75rem .25rem; }
+  section ul { margin-block-start: 0; }
+  @media (max-width: 46rem) {
+    .directory { grid-template-columns: 1fr; gap: 1.5rem; }
+  }
+</style>

@@ -13,10 +13,10 @@ import { groupOverviewRows } from './concept-groups';
 import { readFrontmatter } from './frontmatter';
 import { tableFromMatrixRows } from './matrix-frontmatter';
 import { sitePath } from './site-path';
+import { readAudienceRoles } from './target-audience';
 import { cognitiveTermsById, remarkGlossary } from './terms';
 
 const conceptIndex = '/src/concepts/overview.md';
-const roleIndex = '/src/user-stories/overview.md';
 const importanceIndex = '/src/competence-matrices/overview.md';
 
 const markdown = unified()
@@ -30,7 +30,7 @@ const markdown = unified()
   .use(rehypeStringify);
 
 const sources = import.meta.glob<string>(
-  ['/src/{concepts,competence-matrices}/*.md', '/src/user-stories/overview.md'],
+  '/src/{concepts,competence-matrices,target-audience}/*.md',
   { eager: true, query: '?raw', import: 'default' },
 );
 
@@ -43,13 +43,15 @@ type Document = ReturnType<typeof document>;
 
 const routes = new Map([
   [conceptIndex, '/#concepts'],
-  [roleIndex, '/#user-types'],
+  ['/src/target-audience/', '/target-audience/'],
+  ['/src/user-stories/overview.md', '/target-audience/'],
   [importanceIndex, '/#concepts'],
   ['/src/matrix.md', '/#concepts'],
 ]);
 
 const definitions = new Map<string, Document>();
 const matrices = new Map<string, Document>();
+const roleDocuments: Document[] = [];
 
 function heading(doc: Document): Heading {
   const title = doc.tree.children.find((node): node is Heading => node.type === 'heading' && node.depth === 1);
@@ -60,6 +62,10 @@ function heading(doc: Document): Heading {
 for (const file of Object.keys(sources)) {
   if (routes.has(file) || path.basename(file).startsWith('_')) continue;
   const doc = document(file);
+  if (file.startsWith('/src/target-audience/')) {
+    roleDocuments.push(doc);
+    continue;
+  }
   const matrix = file.startsWith('/src/competence-matrices/');
   const id = matrix ? doc.meta.concept : doc.meta.id;
   const collection = matrix ? matrices : definitions;
@@ -71,6 +77,9 @@ for (const file of Object.keys(sources)) {
   routes.set(file, matrix ? route + '#competence-matrix' : route);
 }
 
+const userTypes = readAudienceRoles(roleDocuments);
+for (const { id, doc } of userTypes.values()) routes.set(doc.file, '/target-audience/#' + id);
+
 function siteLink(href: string, file: string): string {
   if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(href)) return href;
   const target = new URL(href, 'https://repo.invalid' + file);
@@ -81,6 +90,10 @@ function siteLink(href: string, file: string): string {
   return page + target.search + (target.hash || (anchor ? '#' + anchor : ''));
 }
 
+function resolveLinks(node: Root | RootContent, file: string) {
+  visit(node, 'link', (link) => { link.url = siteLink(link.url, file); });
+}
+
 function render(file: string, children: RootContent[]): string {
   const tree: Root = { type: 'root', children };
   const slugs = new GithubSlugger();
@@ -89,9 +102,7 @@ function render(file: string, children: RootContent[]): string {
     node.data.hProperties ??= {};
     node.data.hProperties.id ??= slugs.slug(toString(node));
   });
-  visit(tree, 'link', (link) => {
-    link.url = siteLink(link.url, file);
-  });
+  resolveLinks(tree, file);
   visit(tree, 'table', (table) => {
     table.children.forEach((row, i) => {
       row.children.forEach((cell, j) => {
@@ -100,8 +111,8 @@ function render(file: string, children: RootContent[]): string {
         }
         if (i === 0 && j > 0) {
           visit(cell, 'link', (link) => {
-            if (!link.url.startsWith('/#role-')) return;
-            const role = userTypes.get(link.url.slice(2));
+            if (!link.url.startsWith('/target-audience/#role-')) return;
+            const role = userTypes.get(link.url.split('#')[1]);
             if (!role) throw new Error(`Unknown user type ${link.url} in ${file}`);
             link.children = [{ type: 'text', value: role.name }];
           });
@@ -120,12 +131,17 @@ function firstTable(doc: Document): Table {
 
 function legacyMatrixTable(doc: Document): Table {
   for (const node of doc.tree.children) {
-    if (node.type === 'table' && node.children[0].children.slice(1).some(roleIdFromHeader)) return node;
+    if (node.type !== 'table') continue;
+    resolveLinks(node.children[0], doc.file);
+    if (node.children[0].children.slice(1).some(roleIdFromHeader)) return node;
   }
   throw new Error(`Missing matrix rows in the YAML frontmatter of ${doc.file}`);
 }
 
-const userTypes = readUserTypes();
+export const audienceRoles = Array.from(userTypes.values())
+  .map(({ id, name, abbreviation, goals, doc }) => ({
+    id, name, abbreviation, goals, descriptionHtml: render(doc.file, doc.tree.children),
+  }));
 
 export interface MatrixRole {
   id: string;
@@ -134,7 +150,7 @@ export interface MatrixRole {
 }
 
 const matrixRolePriority: Record<string, number> = { 'role-wu': 0, 'role-ds': 1 };
-export const matrixRoles: MatrixRole[] = Array.from(userTypes, ([id, { name, abbreviation }]) => ({ id, name, abbreviation }))
+export const matrixRoles: MatrixRole[] = audienceRoles.map(({ id, name, abbreviation }) => ({ id, name, abbreviation }))
   .sort((a, b) => (matrixRolePriority[a.id] ?? 2) - (matrixRolePriority[b.id] ?? 2));
 
 export const concepts = Array.from(definitions, ([id, doc]) => {
@@ -159,36 +175,6 @@ export const concepts = Array.from(definitions, ([id, doc]) => {
   };
 });
 
-// Each explicit Markdown anchor belongs to the role heading that follows it.
-// Assign it to the HTML heading so the same link works on GitHub and on the site.
-function readUserTypes() {
-  const roles = document(roleIndex).tree.children;
-  const directory = new Map<string, { name: string; abbreviation?: string; section: RootContent[] }>();
-  let section: RootContent[] | undefined;
-  for (let i = 0; i < roles.length; i++) {
-    const node = roles[i];
-    const anchor = /^<a id="(role-[a-z0-9-]+)"><\/a>$/.exec(toString(node));
-    if (anchor) {
-      const title = roles[++i];
-      if (title?.type !== 'heading' || title.depth !== 2 || directory.has(anchor[1])) {
-        throw new Error(`Invalid user type heading at ${anchor[1]}`);
-      }
-      const label = toString(title);
-      const abbreviation = /\s+\(([^()]+)\)$/.exec(label);
-      const name = abbreviation ? label.slice(0, abbreviation.index) : label;
-      section = [{ ...title, depth: 3, data: { hProperties: { id: anchor[1] } } }];
-      directory.set(anchor[1], { name, abbreviation: abbreviation?.[1], section });
-    } else if (node.type === 'heading' && node.depth === 2) {
-      throw new Error(`Missing stable user type anchor before ${toString(node)}`);
-    } else {
-      section?.push(node);
-    }
-  }
-  return directory;
-}
-
-export const rolesHtml = Array.from(userTypes.values(), ({ section }) => `<section>${render(roleIndex, section)}</section>`).join('\n');
-
 const overviewConcepts = new Map(concepts.map(({ id, mediansByRole }) => [
   routes.get(definitions.get(id)!.file)!,
   { id, matrixUrl: routes.get(matrices.get(id)!.file)!, mediansByRole },
@@ -196,6 +182,7 @@ const overviewConcepts = new Map(concepts.map(({ id, mediansByRole }) => [
 
 const overview = document(importanceIndex);
 const [overviewHeader, ...overviewRows] = firstTable(overview).children;
+resolveLinks(overviewHeader, overview.file);
 export const overviewRoles: MatrixRole[] = overviewHeader.children.slice(1).map((cell) => {
   const id = roleIdFromHeader(cell);
   if (!id) throw new Error(`Missing linked role ID in overview header "${toString(cell)}"`);

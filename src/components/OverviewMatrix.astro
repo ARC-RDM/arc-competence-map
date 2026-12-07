@@ -18,7 +18,7 @@ const { groups, roles, labelledBy, describedBy } = Astro.props;
     <thead>
       <tr>
         <th scope="col">Concept</th>
-        {roles.map(role => <th scope="col"><a href={sitePath('/#' + role.id)}>{role.name}</a></th>)}
+        {roles.map(role => <th scope="col"><a href={sitePath('/target-audience/#' + role.id)}>{role.name}</a></th>)}
       </tr>
     </thead>
     {groups.map(group => (
