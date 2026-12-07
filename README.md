@@ -1,6 +1,6 @@
-# ARC concepts and competence matrices
+# ARC Competence Map
 
-This repository holds the working ARC concept definitions, user types, and competence matrices. The local Astro site renders the Markdown in `src/` for review.
+The ARC Competence Map describes what each user type needs to know or do with an ARC. The site brings together concept definitions, role-specific objectives, and importance estimates from the Markdown in `src/`.
 
 ## Run locally
 
