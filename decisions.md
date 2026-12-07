@@ -1,7 +1,7 @@
 # Current design decisions
 
 - The website explains what ARC offers each audience; further learning resources are linked.
-- Each [target audience file](src/target-audience/) describes one role. Its YAML frontmatter gives the stable `id`, display `name`, `abbreviation`, directory `order`, and `goals`. The Markdown body describes who performs the role. Matrix headings link to the dedicated page at `/target-audience/#role-<id>`. Preserve the ID when changing a role’s name.
+- Each [target audience file](src/target-audience/) describes one role. Its YAML frontmatter gives the stable `id`, display `name`, `abbreviation`, and directory `order`. The Markdown body holds the author’s description. The optional `goals` list displays goals supplied by contributors. Matrix headings link to the dedicated page at `/target-audience/#role-<id>`. Preserve the ID when changing a role’s name.
 - Matrix headers stay visible while reading long tables. Browsers with single-axis scrolling show the full table and pin the header during page scrolling. In other browsers, tables taller than 80% of the viewport scroll vertically within that space. Wide tables scroll horizontally in both cases.
 - Matrices display the full user-type names from the role files. All role columns are visible initially. Readers can filter each matrix by role.
 - Each [competence matrix](src/competence-matrices/overview.md) stores ordered `rows` in YAML frontmatter. Each row has a shared `objective` and `entries` keyed by unprefixed role ID or abbreviation. Entries and role columns start with Workspace user (WU), then Data Steward (DS), followed by the other roles in directory order. A role’s `targets` lists all required Bloom IDs. Its optional `detail` qualifies the objective for that role.

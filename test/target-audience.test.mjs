@@ -8,12 +8,13 @@ const steward = {
 };
 const workspace = {
   file: 'wu.md',
-  meta: { id: 'wu', name: 'Workspace user', abbreviation: 'WU', order: 10, goals: [] },
+  meta: { id: 'wu', name: 'Workspace user', abbreviation: 'WU', order: 10 },
 };
 
 test('orders the audience directory and preserves role anchors, goals and source documents', () => {
   const roles = readAudienceRoles([steward, workspace]);
   assert.deepEqual([...roles.keys()], ['role-wu', 'role-ds']);
+  assert.deepEqual(roles.get('role-wu').goals, []);
   const role = roles.get('role-ds');
   assert.deepEqual(role.goals, steward.meta.goals);
   assert.equal(role.doc, steward);
@@ -29,7 +30,7 @@ test('rejects duplicate IDs, abbreviations and ambiguous matrix keys', () => {
 test('identifies the role file for invalid metadata', () => {
   for (const fields of [
     { id: 'role-ds' }, { id: 'Data Steward' }, { name: '' }, { abbreviation: ' ' },
-    { order: 1.5 }, { goals: 'a goal' }, { goals: [''] }, { goals: undefined },
+    { order: 1.5 }, { goals: 'a goal' }, { goals: [''] },
   ]) {
     const invalid = { ...steward, meta: { ...steward.meta, ...fields } };
     assert.throws(() => readAudienceRoles([invalid]), /Invalid audience role in ds\.md/);

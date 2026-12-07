@@ -6,7 +6,7 @@ const roleFields = z.object({
   name: nonemptyText,
   abbreviation: nonemptyText,
   order: z.number().int(),
-  goals: z.array(nonemptyText),
+  goals: z.array(nonemptyText).default([]),
 });
 
 export function readAudienceRoles<T extends { file: string; meta: unknown }>(documents: T[]) {

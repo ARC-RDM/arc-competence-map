@@ -5,10 +5,10 @@ To suggest a change in plain language, name the role, the concept, and the task.
 ## Add a role
 
 1. Make a copy of the [Workspace user file](src/target-audience/wu.md) in the same folder. Give the role a name and an unused ID and abbreviation. For example, a proposed *Workflow author* could use `wa.md`, ID `wa`, and abbreviation `WA`. Set `order` to place it on the **Target audience** page.
-2. Replace the description with one sentence about who does the work. Under `goals`, say what they need from an ARC. A Workflow author might need to “record which inputs and parameters produced a workflow result.”
-3. Review the objectives that support the role’s goals. [Assess the role](#change-a-bloom-assessment) where a row already covers the work. [Add an objective](#add-an-objective) where a task is missing. The site adds the role’s column automatically.
+2. Replace the Markdown body with a short description of who does the work. For example, “A Workflow author develops and maintains the computational workflow used to analyse a project’s data.”
+3. Review the objectives in the concept matrices. [Assess the role](#change-a-bloom-assessment) where a row already covers its work. [Add an objective](#add-an-objective) where a task is missing. The site adds the role’s column automatically.
 
-To update an existing role’s description or goals, edit its [role file](src/target-audience/) and keep its ID.
+To update an existing role’s description, edit the Markdown body of its [role file](src/target-audience/) and keep its ID.
 
 ## Add an objective
 
