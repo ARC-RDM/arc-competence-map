@@ -76,17 +76,3 @@
   ontology:
     id: http://w3id.org/cylo/ont#creating
     url: https://allyfri.github.io/cylo/index-en.html#creating
-
-- id: rdm
-  title: Research data management (RDM)
-  keyword: RDM
-  definition: The work of organizing, documenting, maintaining, and sharing research data and their context throughout a project.
-  source: ARC dictionary
-  url: https://arc-rdm.org/dictionary/rdm/
-
-- id: ro-crate
-  title: RO-Crate
-  keyword: RO-Crate
-  definition: A way to package research data with a JSON-LD description of the data, people, and activities involved.
-  source: ARC dictionary
-  url: https://arc-rdm.org/dictionary/ro-crate/
