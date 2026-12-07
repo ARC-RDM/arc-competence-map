@@ -19,7 +19,7 @@ The [Pages workflow](.github/workflows/pages.yml) runs the tests, builds the cat
 
 ## Edit the catalog
 
-- The [overview matrix](src/competence-matrices/overview.md) supplies the landing page’s row order, user-type columns, and importance estimates.
+- Edit concept groups and their display order in the [overview matrix](src/competence-matrices/overview.md) frontmatter. Its Markdown table supplies the user-type columns and importance estimates.
 - A [concept definition](src/concepts/overview.md) uses its `id` as its URL slug and matches the `concept` field in its competence matrix.
 - Per-concept matrices store their objectives and role entries in YAML frontmatter. Put any additional explanation in the Markdown body. See the [matrix format and example](src/competence-matrices/overview.md).
 - The [user-type directory](src/user-stories/overview.md) supplies role IDs, abbreviations, and linked column headings.
