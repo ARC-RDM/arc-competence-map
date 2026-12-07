@@ -2,6 +2,8 @@
 
 The ARC Competence Map describes what each user type needs to know or do with an ARC. The site brings together concept definitions, role-specific objectives, and importance estimates from the Markdown in `src/`.
 
+To add a concept, describe a user role, or propose an objective or importance score, follow the [content contribution guide](CONTRIBUTING.md).
+
 ## Run locally
 
 Use the Node.js version in [.node-version](.node-version) and npm. From the repository root, run:
