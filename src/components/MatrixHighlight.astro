@@ -1,14 +1,10 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-interface Props extends HTMLAttributes<'div'> {
-  html: string;
-}
-
-const { html, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'div'>;
 ---
 
-<div {...attributes} data-matrix-highlight set:html={html} />
+<div {...Astro.props} data-matrix-highlight><slot /></div>
 
 <script>
   for (const table of document.querySelectorAll<HTMLTableElement>('[data-matrix-highlight] table')) {
@@ -16,7 +12,7 @@ const { html, ...attributes } = Astro.props;
 
     function cellAt(target: EventTarget | null) {
       const cell = target instanceof Element ? target.closest<HTMLTableCellElement>('th, td') : null;
-      return cell?.closest('table') === table ? cell : null;
+      return cell?.closest('table') === table && cell.scope !== 'rowgroup' ? cell : null;
     }
 
     function mark(cell: HTMLTableCellElement, on: boolean) {
@@ -32,7 +28,8 @@ const { html, ...attributes } = Astro.props;
         }
       }
       for (let r = 0; r <= row.rowIndex; r++) {
-        table.rows[r].cells[cell.cellIndex]?.toggleAttribute('data-coordinate-path', on);
+        const pathCell = table.rows[r].cells[cell.cellIndex];
+        if (pathCell && pathCell.scope !== 'rowgroup') pathCell.toggleAttribute('data-coordinate-path', on);
       }
     }
 
@@ -49,7 +46,7 @@ const { html, ...attributes } = Astro.props;
     table.addEventListener('pointerleave', () => select(cellAt(document.activeElement)));
     table.addEventListener('focusin', (event) => select(cellAt(event.target)));
     table.addEventListener('focusout', (event) => {
-      select(cellAt(event.relatedTarget) ?? table.querySelector<HTMLTableCellElement>('th:hover, td:hover'));
+      select(cellAt(event.relatedTarget) ?? cellAt(table.querySelector('th:hover, td:hover')));
     });
     table.closest('[data-role-matrix]')?.addEventListener('role-columns-change', () => select(null));
     table.dataset.highlightReady = '';
@@ -63,7 +60,7 @@ const { html, ...attributes } = Astro.props;
   }
 
   [data-matrix-highlight] [data-active-cell],
-  [data-matrix-highlight] table:not([data-highlight-ready]) :is(th, td):is(:hover, :focus-within) {
+  [data-matrix-highlight] table:not([data-highlight-ready]) :is(th, td):not([scope="rowgroup"]):is(:hover, :focus-within) {
     outline: 2px solid var(--site-accent);
     outline-offset: -2px;
   }

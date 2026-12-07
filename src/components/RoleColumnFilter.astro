@@ -72,10 +72,12 @@ const { roles } = Astro.props;
     search.setAttribute('aria-controls', panel.id);
     toggle.setAttribute('aria-controls', panel.id);
     const rows = Array.from(table.rows);
-    const overviewRows = table.closest('.overview-table') ? Array.from(table.tBodies[0]?.rows ?? []) : [];
+    const overviewRows = table.closest('.overview-table') ? rows.filter(row => row.cells[0]?.scope === 'row') : [];
+    const groupHeadings = table.querySelectorAll<HTMLTableCellElement>('th[scope="rowgroup"]');
 
     function syncSelection() {
       const selectedCount = options.filter(({ input }) => input.checked).length;
+      for (const heading of groupHeadings) heading.colSpan = selectedCount + 1;
       all.checked = selectedCount === options.length;
       all.indeterminate = selectedCount > 0 && !all.checked;
       for (const { input, tag, column } of options) {

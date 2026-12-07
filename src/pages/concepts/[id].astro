@@ -24,7 +24,7 @@ const { concept } = Astro.props;
             A plus sign means all listed Bloom targets are required. A blank means the focus does
             not apply. “Not assessed in this draft” marks an open decision. Use a role’s arrow to sort by its highest required rank per objective.
           </p>
-          <CompetenceMatrix variant="objective" roles={matrixRoles} html={concept.matrixHtml}
+          <CompetenceMatrix roles={matrixRoles} html={concept.matrixHtml}
             labelledBy="competence-matrix" describedBy="objective-guide" />
         </>
       ) : <p class="empty-state">No objectives drafted.</p>}

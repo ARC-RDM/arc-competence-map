@@ -1,120 +1,17 @@
 ---
 import type { MatrixRole } from '../lib/catalog';
-import MatrixHighlight from './MatrixHighlight.astro';
-import RoleColumnFilter from './RoleColumnFilter.astro';
+import MatrixTable from './MatrixTable.astro';
 
 interface Props {
   html: string;
   roles: MatrixRole[];
-  variant: 'objective' | 'overview';
   labelledBy: string;
   describedBy?: string;
 }
 
-const { html, roles, variant, labelledBy, describedBy } = Astro.props;
+const { html, ...controls } = Astro.props;
 ---
 
-<div data-role-matrix style={`--visible-role-count: ${roles.length}`}>
-  <RoleColumnFilter roles={roles} />
-  <MatrixHighlight
-    html={html}
-    class={`table-scroll ${variant}-table`}
-    role="region"
-    aria-labelledby={labelledBy}
-    aria-describedby={describedBy}
-    tabindex="0"
-  />
-</div>
-
-<script>
-  type Direction = 'ascending' | 'descending';
-
-  for (const matrix of document.querySelectorAll<HTMLElement>('[data-role-matrix]')) {
-    const table = matrix.querySelector('table');
-    const header = table?.tHead?.rows[0];
-    const body = table?.tBodies[0];
-    if (!header || !body) continue;
-
-    const originalRows = Array.from(body.rows);
-    const controls = Array.from(header.cells).flatMap((cell) => {
-      const link = cell.querySelector<HTMLAnchorElement>('a[href*="#role-"]');
-      if (!link) return [];
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'matrix-sort';
-      const heading = document.createElement('span');
-      heading.className = 'matrix-role-heading';
-      link.replaceWith(heading);
-      heading.append(link, button);
-      return [{ cell, button, role: link.textContent }];
-    });
-
-    let activeColumn: number | null = null;
-    function setOrder(column: number | null, direction: Direction = 'ascending') {
-      activeColumn = column;
-      for (const { cell, button, role } of controls) {
-        const active = cell.cellIndex === column;
-        if (active) cell.setAttribute('aria-sort', direction);
-        else cell.removeAttribute('aria-sort');
-        const next = active && direction === 'ascending' ? 'descending' : 'ascending';
-        button.textContent = active ? (direction === 'ascending' ? '↑' : '↓') : '↕';
-        button.title = `Sort by ${role}, ${next}`;
-        button.setAttribute('aria-label', button.title);
-      }
-    }
-
-    setOrder(null);
-    for (const { cell, button } of controls) {
-      button.addEventListener('click', () => {
-        const column = cell.cellIndex;
-        const direction = cell.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
-        const sign = direction === 'ascending' ? 1 : -1;
-        // Always start from the original order so ties stay stable across column changes.
-        const sorted = originalRows.slice().sort((a, b) => {
-          const left = a.cells[column]?.dataset;
-          const right = b.cells[column]?.dataset;
-          if (left?.sortLow === undefined) return right?.sortLow === undefined ? 0 : 1;
-          if (right?.sortLow === undefined) return -1;
-          const lower = Number(left.sortLow) - Number(right.sortLow);
-          const upper = Number(left.sortHigh ?? left.sortLow) - Number(right.sortHigh ?? right.sortLow);
-          return sign * (lower || upper);
-        });
-        body.append(...sorted);
-        setOrder(column, direction);
-      });
-    }
-    matrix.addEventListener('role-columns-change', () => {
-      if (activeColumn !== null && header.cells[activeColumn].hidden) {
-        body.append(...originalRows);
-        setOrder(null);
-      }
-    });
-  }
-</script>
-
-<style>
-  :global(.matrix-role-heading) {
-    display: inline-flex;
-    max-inline-size: 100%;
-    align-items: center;
-    gap: .2em;
-  }
-  :global(.matrix-sort) {
-    flex: none;
-    min-width: 1.5rem;
-    min-height: 1.5rem;
-    padding: 0 .15em;
-    border: 0;
-    border-radius: .2rem;
-    background: transparent;
-    color: var(--site-muted);
-    font: inherit;
-    line-height: 1;
-    cursor: pointer;
-  }
-  :global(th[aria-sort] .matrix-sort),
-  :global(.matrix-sort:is(:hover, :focus-visible)) {
-    background: var(--site-surface);
-    color: var(--site-primary);
-  }
-</style>
+<MatrixTable class="objective-table" {...controls}>
+  <Fragment set:html={html} />
+</MatrixTable>

@@ -1,0 +1,44 @@
+---
+import type { demandGroups, MatrixRole } from '../lib/catalog';
+import { sitePath } from '../lib/site-path';
+import MatrixTable from './MatrixTable.astro';
+
+interface Props {
+  groups: typeof demandGroups;
+  roles: MatrixRole[];
+  labelledBy: string;
+  describedBy?: string;
+}
+
+const { groups, roles, labelledBy, describedBy } = Astro.props;
+---
+
+<MatrixTable class="overview-table" {roles} {labelledBy} {describedBy}>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Concept</th>
+        {roles.map(role => <th scope="col"><a href={sitePath('/#' + role.id)}>{role.name}</a></th>)}
+      </tr>
+    </thead>
+    {groups.map(group => (
+      <tbody>
+        {group.label && (
+          <tr>
+            <th scope="rowgroup" colspan={1 + roles.length}><span>{group.label}</span></th>
+          </tr>
+        )}
+        {group.rows.map(row => (
+          <tr>
+            <th scope="row"><a href={row.url}>{row.title}</a></th>
+            {row.cells.map((cell, index) => (
+              <td class={cell.low === undefined ? 'pending' : undefined} data-sort-low={cell.low} data-sort-high={cell.high}>
+                <a href={cell.url} aria-label={cell.description} tabindex={index === 0 ? undefined : -1}>{cell.value}</a>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    ))}
+  </table>
+</MatrixTable>

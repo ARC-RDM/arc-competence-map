@@ -9,6 +9,7 @@ import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 import { prepareCompetenceMatrix, roleIdFromHeader } from './cognitive-demand';
+import { groupOverviewRows } from './concept-groups';
 import { readFrontmatter } from './frontmatter';
 import { tableFromMatrixRows } from './matrix-frontmatter';
 import { sitePath } from './site-path';
@@ -188,64 +189,57 @@ export const rolesHtml = Array.from(userTypes.values(), ({ section }) => `<secti
 
 const overviewConcepts = new Map(concepts.map(({ id, mediansByRole }) => [
   routes.get(definitions.get(id)!.file)!,
-  { matrixUrl: routes.get(matrices.get(id)!.file)!, mediansByRole },
+  { id, matrixUrl: routes.get(matrices.get(id)!.file)!, mediansByRole },
 ]));
 
-function renderOverview(metric: 'demand' | 'importance'): string {
-  const table = firstTable(document(importanceIndex));
-  const [header, ...rows] = table.children;
-  const roles = header.children.slice(1).map((cell) => {
-    const id = roleIdFromHeader(cell);
-    if (!id) throw new Error(`Missing linked role ID in overview header "${toString(cell)}"`);
-    const role = userTypes.get(id);
-    if (!role) throw new Error(`Unknown user type ${id} in ${importanceIndex}`);
-    return { id, name: role.name };
-  });
+const overview = document(importanceIndex);
+const [overviewHeader, ...overviewRows] = firstTable(overview).children;
+export const overviewRoles: MatrixRole[] = overviewHeader.children.slice(1).map((cell) => {
+  const id = roleIdFromHeader(cell);
+  if (!id) throw new Error(`Missing linked role ID in overview header "${toString(cell)}"`);
+  const role = userTypes.get(id);
+  if (!role) throw new Error(`Unknown user type ${id} in ${importanceIndex}`);
+  return { id, name: role.name, abbreviation: role.abbreviation };
+});
 
-  for (const row of rows) {
+function overviewGroups(metric: 'demand' | 'importance') {
+  const rows = overviewRows.map((row) => {
     const heading = row.children[0];
     const title = toString(heading);
     const definition = heading.children.find((node) => node.type === 'link');
-    const concept = definition && overviewConcepts.get(siteLink(definition.url, importanceIndex));
-    if (!concept) throw new Error(`Expected a concept definition link for "${title}" in ${importanceIndex}`);
-    roles.forEach((role, index) => {
-      const cell = row.children[index + 1];
-      const link = cell?.children.find((node) => node.type === 'link');
+    const url = definition && siteLink(definition.url, importanceIndex);
+    const concept = url && overviewConcepts.get(url);
+    if (!url || !concept) throw new Error(`Expected a concept definition link for "${title}" in ${importanceIndex}`);
+    const cells = overviewRoles.map((role, index) => {
+      const link = row.children[index + 1]?.children.find((node) => node.type === 'link');
       if (!link) throw new Error(`Missing overview matrix link for ${title}, ${role.id}`);
       if (siteLink(link.url, importanceIndex) !== concept.matrixUrl) {
         throw new Error(`Expected the ${title} matrix for ${role.id} in ${importanceIndex}, found "${link.url}"`);
       }
       let value = toString(link);
       let description = value === '—' ? 'importance pending' : `importance ${value} out of 10`;
-      cell.data ??= {};
-      const properties = cell.data.hProperties ??= {};
+      let low: number | undefined;
+      let high: number | undefined;
       if (metric === 'demand') {
         const median = concept.mediansByRole[role.id];
         if (median === undefined) throw new Error(`Missing cognitive demand entry for ${title}, ${role.id}`);
         value = median?.label ?? '—';
         description = median === null ? 'no assigned objectives' : `median cognitive demand ${value}`;
-        if (median) {
-          properties['data-sort-low'] = median.lower;
-          if (median.upper !== median.lower) properties['data-sort-high'] = median.upper;
-        }
-        link.children = [{ type: 'text', value }];
+        low = median?.lower;
+        if (median && median.upper !== median.lower) high = median.upper;
       } else if (value !== '—') {
         const importance = Number(value);
         if (!value.trim() || !Number.isFinite(importance) || importance < 0 || importance > 10) {
           throw new Error(`Invalid importance "${value}" for ${title}, ${role.id} in ${importanceIndex}. Use 0–10 or —.`);
         }
-        properties['data-sort-low'] = importance;
+        low = importance;
       }
-      if (value === '—') properties.className = ['pending'];
-      // All role cells link to this matrix. One tab stop per row is sufficient.
-      link.data = { hProperties: {
-        ariaLabel: `${title} matrix, ${role.name}, ${description}`,
-        tabIndex: index === 0 ? undefined : -1,
-      } };
+      return { value, url: sitePath(concept.matrixUrl), description: `${title} matrix, ${role.name}, ${description}`, low, high };
     });
-  }
-  return render(importanceIndex, [table]);
+    return { id: concept.id, title, url: sitePath(url), cells };
+  });
+  return groupOverviewRows(overview.meta.groups, rows, importanceIndex);
 }
 
-export const demandHtml = renderOverview('demand');
-export const importanceHtml = renderOverview('importance');
+export const demandGroups = overviewGroups('demand');
+export const importanceGroups = overviewGroups('importance');

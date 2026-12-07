@@ -133,7 +133,7 @@ tbody th { font-weight: 550; }
   --matrix-label-width: clamp(8.5rem, 42vw, 18rem);
 }
 .objective-table td { font-size: .875rem; }
-.overview-table { font-variant-numeric: tabular-nums; }
+.overview-table { container-type: inline-size; font-variant-numeric: tabular-nums; }
 .overview-table :is(th, td) { padding: .38rem .5rem; }
 .overview-table tr > :first-child {
   position: sticky;
@@ -143,6 +143,21 @@ tbody th { font-weight: 550; }
   box-shadow: inset -1px 0 var(--site-border);
 }
 .overview-table thead th:first-child { z-index: 3; background-color: var(--site-soft); }
+.overview-table th[scope="rowgroup"]:first-child {
+  position: static;
+  padding: .45rem .5rem;
+  border-top: 2px solid var(--site-border);
+  background-color: var(--site-soft);
+  box-shadow: none;
+  text-align: left;
+  font-weight: 650;
+}
+.overview-table th[scope="rowgroup"] > span {
+  position: sticky;
+  inset-inline-start: .5rem;
+  display: inline-block;
+  max-inline-size: calc(100cqi - 1rem);
+}
 .overview-table td a { display: block; color: var(--site-ink); text-decoration: none; }
 .overview-table td.pending a { color: var(--site-muted); }
 .overview-table td a:is(:hover, :focus-visible) { color: var(--matrix-link); text-decoration: underline; }
