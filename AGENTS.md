@@ -5,6 +5,7 @@ This repository will contain ARC concept definitions, user groups and goals, per
 # Rules
 
 - Prefer brevity in replies and files. Record useful decisions and evidence; omit discussion recaps.
+- Commit each logical change separately as you work.
 - Use Markdown/YAML, stable IDs, and source links for humans, automated systems, and agents.
 - Follow [decisions.md](decisions.md) for current design choices; update it as choices change.
 - Reuse NFDI-adjacent vocabulary with its original meaning; do not invent ontology terms.
